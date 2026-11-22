@@ -1,0 +1,6 @@
+{
+  "name": "Muslim+",
+  "description": "Offline-first Islamic companion app for Bangladesh with astronomical prayer calculations, Bengali and Hijri calendars, Dua, Namaz guide, and personal Hadith collection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

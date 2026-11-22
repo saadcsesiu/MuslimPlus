@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Muslim+</string>
+    <string name="powered_by">Powered by</string>
+    <string name="developer_brand">Sonnet</string>
+    <string name="cd_app_logo">Muslim+ Logo</string>
+    <string name="cd_settings">সেটিংস</string>
+    <string name="cd_back">ফিরে যান</string>
+    <string name="cd_add_hadith">নতুন হাদিস যোগ করুন</string>
+    <string name="cd_delete_hadith">হাদিস মুছুন</string>
+    <string name="cd_edit_hadith">হাদিস সম্পাদনা করুন</string>
+</resources>
