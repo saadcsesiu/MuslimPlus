@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.MuslimPlusRoot
 import com.example.ui.theme.MuslimPlusTheme
+import com.example.ui.viewmodel.FeatureExtrasViewModel
 import com.example.ui.viewmodel.HadithViewModel
 import com.example.ui.viewmodel.MainViewModel
 
@@ -26,10 +27,17 @@ class MainActivity : ComponentActivity() {
                 val hadithViewModel: HadithViewModel = viewModel(
                     factory = HadithViewModel.Factory(appContainer.hadithRepository)
                 )
+                val featureExtrasViewModel: FeatureExtrasViewModel = viewModel(
+                    factory = FeatureExtrasViewModel.Factory(
+                        appContainer.applicationContext,
+                        appContainer.preferencesRepository
+                    )
+                )
 
                 MuslimPlusRoot(
                     mainViewModel = mainViewModel,
-                    hadithViewModel = hadithViewModel
+                    hadithViewModel = hadithViewModel,
+                    featureExtrasViewModel = featureExtrasViewModel
                 )
             }
         }

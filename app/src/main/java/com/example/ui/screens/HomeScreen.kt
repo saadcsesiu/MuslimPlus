@@ -49,11 +49,18 @@ import com.example.domain.prayer.ProhibitedPeriod
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.MuslimPlusHeader
 import com.example.ui.components.PrayerSceneryArtwork
-import com.example.ui.theme.GoldWarm
-import com.example.ui.theme.ProhibitedAmber
+import com.example.ui.components.PremiumDarkGradientCard
+import com.example.ui.theme.Burgundy
+import com.example.ui.theme.BurgundyRoseAccent
+import com.example.ui.theme.CreamWhite
+import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.DarkCharcoal
+import com.example.ui.theme.DarkSecondaryText
 import com.example.ui.theme.ProhibitedDarkRedSoft
 import com.example.ui.theme.ProhibitedRed
 import com.example.ui.theme.ProhibitedRedSoft
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SoftCream
 import com.example.ui.viewmodel.PrayerUiState
 
 @Composable
@@ -69,9 +76,9 @@ fun HomeScreen(
 
     val pageBackground = Brush.verticalGradient(
         colors = if (isDark) {
-            listOf(Color(0xFF061512), Color(0xFF091C17), Color(0xFF06110E))
+            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
         } else {
-            listOf(Color(0xFFEAF3EE), Color(0xFFF4F8F6), Color(0xFFF0F5F2))
+            listOf(CreamWhite, SoftCream, CreamWhite)
         }
     )
 
@@ -80,14 +87,13 @@ fun HomeScreen(
             .fillMaxSize()
             .background(pageBackground)
             .statusBarsPadding(),
-        contentPadding = PaddingValues(bottom = 112.dp)
+        contentPadding = PaddingValues(bottom = 114.dp)
     ) {
         item {
             MuslimPlusHeader(onSettingsClick = onSettingsClick)
         }
 
         item {
-            // District badge row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -128,7 +134,7 @@ fun HomeScreen(
             )
         }
 
-        // Date Information Cards (Bengali & Hijri)
+        // Date Information Cards (Premium Black-to-Charcoal Gradient Cards on Cream White)
         if (uiState.preferences.showBengaliDate || uiState.preferences.showHijriDate) {
             item {
                 Spacer(modifier = Modifier.height(14.dp))
@@ -139,8 +145,9 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (uiState.preferences.showBengaliDate) {
-                        LiquidGlassCard(
-                            cornerRadius = 22.dp,
+                        PremiumDarkGradientCard(
+                            cornerRadius = 24.dp,
+                            contentPadding = 16.dp,
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("bengali_date_card")
@@ -149,22 +156,22 @@ fun HomeScreen(
                                 Icon(
                                     imageVector = Icons.Outlined.CalendarMonth,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = BurgundyRoseAccent,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "বাংলা তারিখ",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = BurgundyRoseAccent
                                 )
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = uiState.homeBengaliDate.formatted(),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = PureWhite,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -172,14 +179,15 @@ fun HomeScreen(
                             Text(
                                 text = uiState.homeBengaliDate.weekdayName,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = DarkSecondaryText
                             )
                         }
                     }
 
                     if (uiState.preferences.showHijriDate) {
-                        LiquidGlassCard(
-                            cornerRadius = 22.dp,
+                        PremiumDarkGradientCard(
+                            cornerRadius = 24.dp,
+                            contentPadding = 16.dp,
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("hijri_date_card")
@@ -188,22 +196,22 @@ fun HomeScreen(
                                 Icon(
                                     imageVector = Icons.Outlined.NightsStay,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.secondary,
+                                    tint = BurgundyRoseAccent,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "হিজরী তারিখ",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.secondary
+                                    color = BurgundyRoseAccent
                                 )
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = uiState.homeHijriDate.formatted(),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = PureWhite,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -211,7 +219,7 @@ fun HomeScreen(
                             Text(
                                 text = "ইসলামিক বর্ষপঞ্জি",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = DarkSecondaryText
                             )
                         }
                     }
@@ -244,21 +252,20 @@ private fun MainPrayerPhotoCard(
         modifier = modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 16.dp,
+                elevation = 18.dp,
                 shape = shape,
                 ambientColor = Color.Black.copy(alpha = 0.25f),
-                spotColor = Color.Black.copy(alpha = 0.30f)
+                spotColor = Color.Black.copy(alpha = 0.32f)
             )
             .clip(shape)
             .border(
                 width = 1.dp,
-                color = Color.White.copy(alpha = 0.28f),
+                color = Color.White.copy(alpha = 0.16f),
                 shape = shape
             )
             .clickable(onClick = onClick)
             .testTag("main_prayer_card")
     ) {
-        // Atmospheric scenery Canvas background
         PrayerSceneryArtwork(
             status = status,
             modifier = Modifier.matchParentSize()
@@ -269,7 +276,6 @@ private fun MainPrayerPhotoCard(
                 .fillMaxWidth()
                 .padding(20.dp)
         ) {
-            // Top badge row: এখন সময় + Details arrow
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -278,38 +284,38 @@ private fun MainPrayerPhotoCard(
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = if (status.isProhibitedNow) {
-                        ProhibitedRed.copy(alpha = 0.85f)
+                        ProhibitedRed.copy(alpha = 0.90f)
                     } else {
-                        Color.White.copy(alpha = 0.18f)
+                        Burgundy.copy(alpha = 0.90f)
                     }
                 ) {
                     Text(
                         text = if (status.isProhibitedNow) "নিষিদ্ধ সময় চলছে" else "এখন সময়",
-                        color = Color.White,
+                        color = PureWhite,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp)
                     )
                 }
 
                 Surface(
                     shape = CircleShape,
-                    color = Color.White.copy(alpha = 0.18f)
+                    color = Color.White.copy(alpha = 0.14f)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 4.dp, bottom = 4.dp)
+                        modifier = Modifier.padding(start = 11.dp, end = 6.dp, top = 4.dp, bottom = 4.dp)
                     ) {
                         Text(
                             text = "পূর্ণ সময়সূচী",
-                            color = Color.White,
+                            color = CreamWhite,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Medium
                         )
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                             contentDescription = "পূর্ণ সময়সূচী দেখুন",
-                            tint = Color.White,
+                            tint = CreamWhite,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -318,10 +324,9 @@ private fun MainPrayerPhotoCard(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Active prayer name
             Text(
                 text = status.currentTitleBengali,
-                color = Color.White,
+                color = PureWhite,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
                 lineHeight = 38.sp
@@ -331,22 +336,21 @@ private fun MainPrayerPhotoCard(
 
             Text(
                 text = status.currentSubtitleBengali,
-                color = Color.White.copy(alpha = 0.86f),
+                color = CreamWhite.copy(alpha = 0.84f),
                 fontSize = 13.5.sp
             )
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // Start time, End time & Countdown glass panel
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = Color.Black.copy(alpha = 0.28f),
+                shape = RoundedCornerShape(22.dp),
+                color = Color(0xCC151515),
                 modifier = Modifier
                     .fillMaxWidth()
                     .border(
                         width = 0.8.dp,
-                        color = Color.White.copy(alpha = 0.22f),
-                        shape = RoundedCornerShape(20.dp)
+                        color = Color.White.copy(alpha = 0.16f),
+                        shape = RoundedCornerShape(22.dp)
                     )
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -358,12 +362,12 @@ private fun MainPrayerPhotoCard(
                         Column {
                             Text(
                                 text = "শুরু",
-                                color = Color.White.copy(alpha = 0.72f),
+                                color = DarkSecondaryText,
                                 fontSize = 11.5.sp
                             )
                             Text(
                                 text = BengaliNumbers.formatTimeCompact(status.currentStart, use24Hour),
-                                color = Color.White,
+                                color = PureWhite,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -372,13 +376,13 @@ private fun MainPrayerPhotoCard(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = "বাকি সময়",
-                                color = GoldWarm,
+                                color = BurgundyRoseAccent,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
                                 text = BengaliNumbers.formatDurationBengali(status.remainingTime),
-                                color = Color.White,
+                                color = PureWhite,
                                 fontSize = 21.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.testTag("countdown_timer_text")
@@ -388,12 +392,12 @@ private fun MainPrayerPhotoCard(
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
                                 text = "শেষ",
-                                color = Color.White.copy(alpha = 0.72f),
+                                color = DarkSecondaryText,
                                 fontSize = 11.5.sp
                             )
                             Text(
                                 text = BengaliNumbers.formatTimeCompact(status.currentEnd, use24Hour),
-                                color = Color.White,
+                                color = PureWhite,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -402,12 +406,11 @@ private fun MainPrayerPhotoCard(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Upcoming prayer footer strip
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White.copy(alpha = 0.12f))
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Burgundy.copy(alpha = 0.38f))
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -416,13 +419,13 @@ private fun MainPrayerPhotoCard(
                             Icon(
                                 imageVector = Icons.Outlined.Schedule,
                                 contentDescription = null,
-                                tint = GoldWarm,
+                                tint = BurgundyRoseAccent,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "পরবর্তী: ${status.nextPrayerTitleBengali}",
-                                color = Color.White,
+                                color = PureWhite,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -430,7 +433,7 @@ private fun MainPrayerPhotoCard(
 
                         Text(
                             text = BengaliNumbers.formatTimeCompact(status.nextPrayerTime, use24Hour),
-                            color = GoldWarm,
+                            color = CreamWhite,
                             fontSize = 13.5.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -450,7 +453,7 @@ private fun ProhibitedPeriodsCard(
 ) {
     val isDark = isSystemInDarkTheme()
     LiquidGlassCard(
-        cornerRadius = 22.dp,
+        cornerRadius = 24.dp,
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -462,13 +465,13 @@ private fun ProhibitedPeriodsCard(
                 Surface(
                     shape = CircleShape,
                     color = if (isDark) ProhibitedDarkRedSoft else ProhibitedRedSoft,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(34.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Outlined.WarningAmber,
                             contentDescription = null,
-                            tint = if (isProhibitedNow) ProhibitedRed else ProhibitedAmber,
+                            tint = if (isProhibitedNow) ProhibitedRed else Burgundy,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -496,9 +499,11 @@ private fun ProhibitedPeriodsCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            if (isDark) DarkCharcoal else SoftCream
+                        )
+                        .padding(horizontal = 14.dp, vertical = 11.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -520,8 +525,8 @@ private fun ProhibitedPeriodsCard(
                             BengaliNumbers.formatTimeCompact(period.end, use24Hour)
                         }",
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ProhibitedAmber
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }

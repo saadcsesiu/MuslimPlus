@@ -36,6 +36,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.Burgundy
+import com.example.ui.theme.BurgundyRoseAccent
+import com.example.ui.theme.CreamCardBorder
+import com.example.ui.theme.DarkCharcoal
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SecondaryText
 
 enum class BottomNavTab(
     val route: String,
@@ -55,16 +61,13 @@ fun FloatingLiquidBottomBar(
     modifier: Modifier = Modifier
 ) {
     val isDark = isSystemInDarkTheme()
-    val glassBg = if (isDark) {
-        Color(0xE6102822)
-    } else {
-        Color(0xEBFFFFFF)
-    }
+    val animationsEnabled = rememberAnimationsEnabled()
+    val barBg = if (isDark) Color(0xF0181617) else Color(0xFAFFFFFF)
     val borderBrush = Brush.verticalGradient(
         colors = if (isDark) {
-            listOf(Color(0x4DFFFFFF), Color(0x1AFFFFFF))
+            listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.05f))
         } else {
-            listOf(Color(0xFFFFFFFF), Color(0x88CBE0D6))
+            listOf(PureWhite, CreamCardBorder)
         }
     )
 
@@ -85,7 +88,7 @@ fun FloatingLiquidBottomBar(
                     spotColor = Color.Black.copy(alpha = 0.18f)
                 )
                 .clip(RoundedCornerShape(30.dp))
-                .background(glassBg)
+                .background(barBg)
                 .border(1.dp, borderBrush, RoundedCornerShape(30.dp))
                 .padding(horizontal = 6.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
@@ -93,22 +96,25 @@ fun FloatingLiquidBottomBar(
         ) {
             BottomNavTab.entries.forEach { tab ->
                 val selected = currentRoute == tab.route
+                val targetPillBg = when {
+                    selected && !isDark -> Burgundy
+                    selected && isDark -> Burgundy
+                    else -> Color.Transparent
+                }
+                val targetContentColor = when {
+                    selected -> PureWhite
+                    isDark -> Color(0xFFB3ACA6)
+                    else -> SecondaryText
+                }
+
                 val pillBg by animateColorAsState(
-                    targetValue = if (selected) {
-                        MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.28f else 0.14f)
-                    } else {
-                        Color.Transparent
-                    },
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                    targetValue = targetPillBg,
+                    animationSpec = spring(stiffness = if (animationsEnabled) Spring.StiffnessMediumLow else Spring.StiffnessHigh),
                     label = "pillBg"
                 )
                 val contentColor by animateColorAsState(
-                    targetValue = if (selected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                    targetValue = targetContentColor,
+                    animationSpec = spring(stiffness = if (animationsEnabled) Spring.StiffnessMediumLow else Spring.StiffnessHigh),
                     label = "contentColor"
                 )
 
@@ -120,25 +126,28 @@ fun FloatingLiquidBottomBar(
                         .background(pillBg)
                         .clickable(
                             interactionSource = interactionSource,
-                            indication = ripple(bounded = true),
+                            indication = ripple(
+                                bounded = true,
+                                color = if (isDark) BurgundyRoseAccent else Burgundy
+                            ),
                             onClick = { onTabSelected(tab) }
                         )
-                        .padding(vertical = 8.dp, horizontal = 4.dp)
+                        .padding(vertical = 9.dp, horizontal = 4.dp)
                         .testTag(tab.testTag),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
                     when (tab) {
-                        BottomNavTab.HOME -> HomeMosqueIcon(tint = contentColor, filled = selected, size = 22.dp)
-                        BottomNavTab.DUA -> DuaCrescentIcon(tint = contentColor, filled = selected, size = 22.dp)
-                        BottomNavTab.FEATURES -> FeaturesStarIcon(tint = contentColor, filled = selected, size = 22.dp)
-                        BottomNavTab.HADITH -> HadithBookIcon(tint = contentColor, filled = selected, size = 22.dp)
+                        BottomNavTab.HOME -> HomeMosqueIcon(tint = contentColor, filled = selected, size = 21.dp)
+                        BottomNavTab.DUA -> DuaCrescentIcon(tint = contentColor, filled = selected, size = 21.dp)
+                        BottomNavTab.FEATURES -> FeaturesStarIcon(tint = contentColor, filled = selected, size = 21.dp)
+                        BottomNavTab.HADITH -> HadithBookIcon(tint = contentColor, filled = selected, size = 21.dp)
                     }
                     Spacer(modifier = Modifier.height(3.dp))
                     Text(
                         text = tab.labelBengali,
                         color = contentColor,
-                        fontSize = if (tab == BottomNavTab.HADITH) 10.5.sp else 11.5.sp,
+                        fontSize = if (tab == BottomNavTab.HADITH) 10.sp else 11.5.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

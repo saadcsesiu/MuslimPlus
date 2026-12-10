@@ -35,7 +35,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.NamazFeaturesData
-import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.PremiumDarkGradientCard
+import com.example.ui.theme.BurgundyRoseAccent
+import com.example.ui.theme.CreamWhite
+import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.SoftCream
 
 @Composable
 fun NamazWaqtRakatScreen(
@@ -47,9 +51,9 @@ fun NamazWaqtRakatScreen(
     val isDark = isSystemInDarkTheme()
     val pageBackground = Brush.verticalGradient(
         colors = if (isDark) {
-            listOf(Color(0xFF061512), Color(0xFF091C17), Color(0xFF06110E))
+            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
         } else {
-            listOf(Color(0xFFEAF3EE), Color(0xFFF4F8F6), Color(0xFFF0F5F2))
+            listOf(CreamWhite, SoftCream, CreamWhite)
         }
     )
 
@@ -92,26 +96,25 @@ fun NamazWaqtRakatScreen(
             contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 36.dp)
         ) {
             item {
-                LiquidGlassCard(
-                    cornerRadius = 24.dp,
+                PremiumDarkGradientCard(
+                    cornerRadius = 26.dp,
+                    contentPadding = 20.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = NamazFeaturesData.WAQT_AND_RAKAT_TITLE,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = BurgundyRoseAccent
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                    )
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
                         text = NamazFeaturesData.WAQT_AND_RAKAT_CONTENT,
                         style = MaterialTheme.typography.bodyLarge,
                         lineHeight = 29.sp,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = CreamWhite.copy(alpha = 0.94f)
                     )
                 }
             }

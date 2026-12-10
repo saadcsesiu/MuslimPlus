@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -57,7 +58,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.DuaData
 import com.example.data.model.DuaItem
-import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.PremiumDarkGradientCard
+import com.example.ui.theme.Burgundy
+import com.example.ui.theme.BurgundyRoseAccent
+import com.example.ui.theme.CreamWhite
+import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.DarkSecondaryText
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SoftCream
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,9 +78,9 @@ fun DuaScreen(
 
     val pageBackground = Brush.verticalGradient(
         colors = if (isDark) {
-            listOf(Color(0xFF061512), Color(0xFF091C17), Color(0xFF06110E))
+            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
         } else {
-            listOf(Color(0xFFEAF3EE), Color(0xFFF4F8F6), Color(0xFFF0F5F2))
+            listOf(CreamWhite, SoftCream, CreamWhite)
         }
     )
 
@@ -81,7 +89,7 @@ fun DuaScreen(
             .fillMaxSize()
             .background(pageBackground)
             .statusBarsPadding(),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 116.dp),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 118.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -96,8 +104,9 @@ fun DuaScreen(
         items(DuaData.duas, key = { it.id }) { dua ->
             val isExpanded = expandedDuaId == dua.id
 
-            LiquidGlassCard(
-                cornerRadius = 22.dp,
+            PremiumDarkGradientCard(
+                cornerRadius = 24.dp,
+                contentPadding = 18.dp,
                 onClick = {
                     expandedDuaId = if (isExpanded) null else dua.id
                 },
@@ -114,7 +123,7 @@ fun DuaScreen(
                         text = dua.heading,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = PureWhite,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -125,7 +134,7 @@ fun DuaScreen(
                             Icons.Rounded.KeyboardArrowDown
                         },
                         contentDescription = if (isExpanded) "সংকুচিত করুন" else "বিস্তারিত দেখুন",
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = BurgundyRoseAccent
                     )
                 }
 
@@ -134,7 +143,7 @@ fun DuaScreen(
                     Text(
                         text = dua.pronunciation,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = DarkSecondaryText,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -147,23 +156,21 @@ fun DuaScreen(
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                        )
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Text(
                             text = "উচ্চারণ:",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = BurgundyRoseAccent
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = dua.pronunciation,
                             style = MaterialTheme.typography.bodyLarge,
                             lineHeight = 28.sp,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = PureWhite
                         )
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -172,14 +179,14 @@ fun DuaScreen(
                             text = "অর্থ:",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.secondary
+                            color = BurgundyRoseAccent
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = dua.meaning,
                             style = MaterialTheme.typography.bodyLarge,
                             lineHeight = 28.sp,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = CreamWhite.copy(alpha = 0.90f)
                         )
 
                         Spacer(modifier = Modifier.height(10.dp))
@@ -190,6 +197,11 @@ fun DuaScreen(
                         ) {
                             TextButton(
                                 onClick = { readingDua = dua },
+                                colors = ButtonDefaults.textButtonColors(
+                                    contentColor = PureWhite,
+                                    containerColor = Burgundy.copy(alpha = 0.85f)
+                                ),
+                                shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.testTag("dua_read_full_${dua.id}")
                             ) {
                                 Icon(
@@ -207,20 +219,19 @@ fun DuaScreen(
         }
     }
 
-    // Dedicated full reading view bottom sheet
     readingDua?.let { dua ->
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(
             onDismissRequest = { readingDua = null },
             sheetState = sheetState,
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.background
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 22.dp)
                     .padding(bottom = 36.dp)
             ) {
                 Row(
@@ -232,7 +243,7 @@ fun DuaScreen(
                         text = dua.heading,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(
@@ -248,41 +259,39 @@ fun DuaScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+                PremiumDarkGradientCard(
+                    cornerRadius = 22.dp,
+                    contentPadding = 18.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = "উচ্চারণ:",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = dua.pronunciation,
-                            fontSize = 18.sp,
-                            lineHeight = 31.sp,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
+                    Text(
+                        text = "উচ্চারণ:",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = BurgundyRoseAccent
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = dua.pronunciation,
+                        fontSize = 18.sp,
+                        lineHeight = 31.sp,
+                        color = PureWhite
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    shape = RoundedCornerShape(22.dp),
+                    color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(18.dp)) {
                         Text(
                             text = "অর্থ:",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.secondary
+                            color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(

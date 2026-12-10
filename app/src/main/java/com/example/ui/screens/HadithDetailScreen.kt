@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -45,8 +46,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.local.HadithEntity
-import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.PremiumDarkGradientCard
+import com.example.ui.theme.CreamWhite
+import com.example.ui.theme.DarkBackground
 import com.example.ui.theme.ProhibitedRed
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SoftCream
 
 @Composable
 fun HadithDetailScreen(
@@ -64,9 +69,9 @@ fun HadithDetailScreen(
 
     val pageBackground = Brush.verticalGradient(
         colors = if (isDark) {
-            listOf(Color(0xFF061512), Color(0xFF091C17), Color(0xFF06110E))
+            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
         } else {
-            listOf(Color(0xFFEAF3EE), Color(0xFFF4F8F6), Color(0xFFF0F5F2))
+            listOf(CreamWhite, SoftCream, CreamWhite)
         }
     )
 
@@ -143,8 +148,9 @@ fun HadithDetailScreen(
                 contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp)
             ) {
                 item {
-                    LiquidGlassCard(
-                        cornerRadius = 24.dp,
+                    PremiumDarkGradientCard(
+                        cornerRadius = 26.dp,
+                        contentPadding = 20.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
@@ -152,19 +158,17 @@ fun HadithDetailScreen(
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             lineHeight = 32.sp,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = PureWhite
                         )
                         Spacer(modifier = Modifier.height(14.dp))
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                        )
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = hadith.body,
                             style = MaterialTheme.typography.bodyLarge,
                             fontSize = 17.sp,
                             lineHeight = 30.sp,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = CreamWhite.copy(alpha = 0.94f)
                         )
                     }
                 }
@@ -175,6 +179,7 @@ fun HadithDetailScreen(
     if (showDeleteConfirm && hadith != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
+            shape = RoundedCornerShape(26.dp),
             title = {
                 Text(
                     text = "হাদিস মুছে ফেলবেন?",

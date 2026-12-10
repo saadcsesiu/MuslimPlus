@@ -19,6 +19,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.NightsStay
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,20 +36,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.FeaturesStarIcon
 import com.example.ui.components.HomeMosqueIcon
-import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.PremiumDarkGradientCard
+import com.example.ui.theme.Burgundy
+import com.example.ui.theme.BurgundyRoseAccent
+import com.example.ui.theme.CreamWhite
+import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.DarkSecondaryText
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SoftCream
 
 @Composable
 fun FeaturesScreen(
     onOpenNamazBasics: () -> Unit,
     onOpenNamazWaqtRakat: () -> Unit,
+    onOpenFastingReminder: () -> Unit = {},
+    onOpenAzanSettings: () -> Unit = {},
+    onOpenQiblaCompass: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val isDark = isSystemInDarkTheme()
     val pageBackground = Brush.verticalGradient(
         colors = if (isDark) {
-            listOf(Color(0xFF061512), Color(0xFF091C17), Color(0xFF06110E))
+            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
         } else {
-            listOf(Color(0xFFEAF3EE), Color(0xFFF4F8F6), Color(0xFFF0F5F2))
+            listOf(CreamWhite, SoftCream, CreamWhite)
         }
     )
 
@@ -55,7 +68,7 @@ fun FeaturesScreen(
             .fillMaxSize()
             .background(pageBackground)
             .statusBarsPadding(),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 116.dp),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 118.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
@@ -68,8 +81,9 @@ fun FeaturesScreen(
         }
 
         item {
-            LiquidGlassCard(
+            PremiumDarkGradientCard(
                 cornerRadius = 26.dp,
+                contentPadding = 20.dp,
                 onClick = onOpenNamazBasics,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -81,12 +95,12 @@ fun FeaturesScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = Burgundy,
                         modifier = Modifier.size(56.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             FeaturesStarIcon(
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = PureWhite,
                                 filled = true,
                                 size = 28.dp
                             )
@@ -100,13 +114,13 @@ fun FeaturesScreen(
                             text = "নামাজের প্রাথমিক বিষয়াবলী",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = PureWhite
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "আহকাম, আরকান, ওয়াজিব, সুন্নাত, মাকরুহ ও নামাজ ভঙ্গের কারণ",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = DarkSecondaryText
                         )
                     }
 
@@ -115,15 +129,16 @@ fun FeaturesScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = BurgundyRoseAccent
                     )
                 }
             }
         }
 
         item {
-            LiquidGlassCard(
+            PremiumDarkGradientCard(
                 cornerRadius = 26.dp,
+                contentPadding = 20.dp,
                 onClick = onOpenNamazWaqtRakat,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -135,12 +150,12 @@ fun FeaturesScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        color = Burgundy,
                         modifier = Modifier.size(56.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             HomeMosqueIcon(
-                                tint = MaterialTheme.colorScheme.secondary,
+                                tint = PureWhite,
                                 filled = true,
                                 size = 28.dp
                             )
@@ -154,13 +169,13 @@ fun FeaturesScreen(
                             text = "নামাজের ওয়াক্ত ও রাকাত",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = PureWhite
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "সহী হাদিছ অনুসারে পাঁচ ওয়াক্ত নামাজের সময় ও রাকাত বিবরণ",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = DarkSecondaryText
                         )
                     }
 
@@ -169,7 +184,175 @@ fun FeaturesScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary
+                        tint = BurgundyRoseAccent
+                    )
+                }
+            }
+        }
+
+        item {
+            PremiumDarkGradientCard(
+                cornerRadius = 26.dp,
+                contentPadding = 20.dp,
+                onClick = onOpenFastingReminder,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("feature_fasting_reminder")
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = Burgundy,
+                        modifier = Modifier.size(56.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.NightsStay,
+                                contentDescription = null,
+                                tint = PureWhite,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "🌙 রোযার রিমাইন্ডার",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = PureWhite
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "আইয়ামে বীজ (১৩, ১৪, ১৫ হিজরী) ও সোম-বৃহস্পতিবারের নফল রোযার অগ্রিম রিমাইন্ডার",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = DarkSecondaryText
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = BurgundyRoseAccent
+                    )
+                }
+            }
+        }
+
+        item {
+            PremiumDarkGradientCard(
+                cornerRadius = 26.dp,
+                contentPadding = 20.dp,
+                onClick = onOpenAzanSettings,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("feature_azan_notifications")
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = Burgundy,
+                        modifier = Modifier.size(56.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.NotificationsActive,
+                                contentDescription = null,
+                                tint = PureWhite,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "আযান ও নামাজের নোটিফিকেশন",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = PureWhite
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "লোকেশন অনুযায়ী ৫ ওয়াক্তের আযান, আলাদা নিয়ন্ত্রণ ও ভলিউম সেটিংস",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = DarkSecondaryText
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = BurgundyRoseAccent
+                    )
+                }
+            }
+        }
+
+        item {
+            PremiumDarkGradientCard(
+                cornerRadius = 26.dp,
+                contentPadding = 20.dp,
+                onClick = onOpenQiblaCompass,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("feature_qibla_compass")
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = Burgundy,
+                        modifier = Modifier.size(56.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.Explore,
+                                contentDescription = null,
+                                tint = PureWhite,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "কিবলা কম্পাস",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = PureWhite
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "আপনার অবস্থান থেকে কাবা শরীফের সঠিক দিক ও ক্যালিব্রেশন গাইড",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = DarkSecondaryText
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = BurgundyRoseAccent
                     )
                 }
             }

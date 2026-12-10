@@ -14,57 +14,57 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
+private val LightColorScheme = lightColorScheme(
+    primary = Burgundy,
+    onPrimary = PureWhite,
+    primaryContainer = BurgundySoftTint,
+    onPrimaryContainer = DeepBurgundy,
+    secondary = DeepBurgundy,
+    onSecondary = PureWhite,
+    secondaryContainer = SoftCream,
+    onSecondaryContainer = CharcoalBlack,
+    tertiary = CharcoalBlack,
+    onTertiary = PureWhite,
+    background = CreamWhite,
+    onBackground = CharcoalBlack,
+    surface = PureWhite,
+    onSurface = CharcoalBlack,
+    surfaceVariant = SoftCream,
+    onSurfaceVariant = SecondaryText,
+    outline = CreamCardBorder,
+    outlineVariant = Color(0xFFEAE3D8),
+    error = ProhibitedRed,
+    onError = PureWhite
+)
+
 private val DarkColorScheme = darkColorScheme(
-    primary = EmeraldBright,
-    onPrimary = Color.White,
-    primaryContainer = EmeraldDeep,
-    onPrimaryContainer = EmeraldSoft,
-    secondary = GoldWarm,
-    onSecondary = Color(0xFF1F1600),
-    secondaryContainer = Color(0xFF3E3010),
-    onSecondaryContainer = GoldSoft,
-    tertiary = Color(0xFF5EEAD4),
-    onTertiary = Color(0xFF002924),
+    primary = BurgundyRoseAccent,
+    onPrimary = DeepBurgundy,
+    primaryContainer = DeepBurgundy,
+    onPrimaryContainer = CreamWhite,
+    secondary = Burgundy,
+    onSecondary = PureWhite,
+    secondaryContainer = DarkCharcoal,
+    onSecondaryContainer = CreamWhite,
+    tertiary = CreamWhite,
+    onTertiary = CharcoalBlack,
     background = DarkBackground,
-    onBackground = DarkTextPrimary,
-    surface = DarkSurface,
-    onSurface = DarkTextPrimary,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = DarkTextSecondary,
-    outline = Color(0xFF2D4A40),
-    outlineVariant = Color(0xFF1D352E),
+    onBackground = CreamWhite,
+    surface = DarkSurfaceCard,
+    onSurface = CreamWhite,
+    surfaceVariant = DarkCharcoal,
+    onSurfaceVariant = DarkSecondaryText,
+    outline = Color(0xFF363132),
+    outlineVariant = Color(0xFF2B2728),
     error = Color(0xFFFCA5A5),
     onError = Color(0xFF450A0A)
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = EmeraldPrimary,
-    onPrimary = Color.White,
-    primaryContainer = EmeraldSoft,
-    onPrimaryContainer = EmeraldDeep,
-    secondary = GoldChampagne,
-    onSecondary = Color.White,
-    secondaryContainer = GoldSoft,
-    onSecondaryContainer = Color(0xFF3D2B00),
-    tertiary = Color(0xFF0F766E),
-    onTertiary = Color.White,
-    background = LightBackground,
-    onBackground = LightTextPrimary,
-    surface = LightSurface,
-    onSurface = LightTextPrimary,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightTextSecondary,
-    outline = Color(0xFFC5D5CE),
-    outlineVariant = Color(0xFFE0EAE5),
-    error = ProhibitedRed,
-    onError = Color.White
-)
-
 val AppShapes = Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(22.dp),
     large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    extraLarge = RoundedCornerShape(34.dp)
 )
 
 @Composable

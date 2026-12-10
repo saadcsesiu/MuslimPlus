@@ -53,7 +53,13 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.NamazFeaturesData
 import com.example.domain.calendar.BengaliNumbers
-import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.PremiumDarkGradientCard
+import com.example.ui.theme.Burgundy
+import com.example.ui.theme.BurgundyRoseAccent
+import com.example.ui.theme.CreamWhite
+import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SoftCream
 
 @Composable
 fun NamazBasicsScreen(
@@ -67,9 +73,9 @@ fun NamazBasicsScreen(
 
     val pageBackground = Brush.verticalGradient(
         colors = if (isDark) {
-            listOf(Color(0xFF061512), Color(0xFF091C17), Color(0xFF06110E))
+            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
         } else {
-            listOf(Color(0xFFEAF3EE), Color(0xFFF4F8F6), Color(0xFFF0F5F2))
+            listOf(CreamWhite, SoftCream, CreamWhite)
         }
     )
 
@@ -115,8 +121,9 @@ fun NamazBasicsScreen(
             items(NamazFeaturesData.basicsTopics, key = { it.id }) { topic ->
                 val isExpanded = expandedTopicId == topic.id
 
-                LiquidGlassCard(
-                    cornerRadius = 22.dp,
+                PremiumDarkGradientCard(
+                    cornerRadius = 24.dp,
+                    contentPadding = 18.dp,
                     onClick = {
                         expandedTopicId = if (isExpanded) null else topic.id
                     },
@@ -130,7 +137,7 @@ fun NamazBasicsScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = Burgundy,
                             modifier = Modifier.size(34.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -138,7 +145,7 @@ fun NamazBasicsScreen(
                                     text = BengaliNumbers.toBengaliDigits(topic.id),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = PureWhite
                                 )
                             }
                         }
@@ -149,7 +156,7 @@ fun NamazBasicsScreen(
                             text = topic.title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = PureWhite,
                             modifier = Modifier.weight(1f)
                         )
 
@@ -160,7 +167,7 @@ fun NamazBasicsScreen(
                                 Icons.Rounded.KeyboardArrowDown
                             },
                             contentDescription = if (isExpanded) "সংকুচিত করুন" else "বিস্তারিত দেখুন",
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = BurgundyRoseAccent
                         )
                     }
 
@@ -171,15 +178,13 @@ fun NamazBasicsScreen(
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Spacer(modifier = Modifier.height(12.dp))
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                            )
+                            HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
                                 text = topic.content,
                                 style = MaterialTheme.typography.bodyLarge,
                                 lineHeight = 28.sp,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = CreamWhite.copy(alpha = 0.94f)
                             )
                         }
                     }

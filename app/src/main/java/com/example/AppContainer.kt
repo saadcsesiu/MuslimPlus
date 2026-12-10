@@ -6,7 +6,8 @@ import com.example.data.local.MuslimPlusDatabase
 import com.example.data.local.PreferencesRepository
 
 class AppContainer(context: Context) {
-    private val appContext = context.applicationContext
+    val applicationContext: Context = context.applicationContext
+    private val appContext = applicationContext
     private val database: MuslimPlusDatabase by lazy {
         MuslimPlusDatabase.getInstance(appContext)
     }

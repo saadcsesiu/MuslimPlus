@@ -49,7 +49,14 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.domain.calendar.BengaliNumbers
 import com.example.ui.components.LiquidGlassCard
-import com.example.ui.theme.ProhibitedAmber
+import com.example.ui.components.PremiumDarkGradientCard
+import com.example.ui.theme.Burgundy
+import com.example.ui.theme.BurgundyRoseAccent
+import com.example.ui.theme.CreamWhite
+import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.DarkSecondaryText
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SoftCream
 import com.example.ui.viewmodel.PrayerUiState
 
 @Composable
@@ -72,9 +79,9 @@ fun PrayerScheduleScreen(
 
     val pageBackground = Brush.verticalGradient(
         colors = if (isDark) {
-            listOf(Color(0xFF061512), Color(0xFF091C17), Color(0xFF06110E))
+            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
         } else {
-            listOf(Color(0xFFEAF3EE), Color(0xFFF4F8F6), Color(0xFFF0F5F2))
+            listOf(CreamWhite, SoftCream, CreamWhite)
         }
     )
 
@@ -85,7 +92,6 @@ fun PrayerScheduleScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        // Top App Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -146,36 +152,36 @@ fun PrayerScheduleScreen(
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Ordered Prayer Schedule Card (exact required order)
+            // Ordered Prayer Schedule inside Premium Black-to-Charcoal Gradient Card
             item {
-                LiquidGlassCard(
-                    cornerRadius = 24.dp,
+                PremiumDarkGradientCard(
+                    cornerRadius = 26.dp,
+                    contentPadding = 18.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    // 1. Today's Date
                     Text(
                         text = "আজকের তারিখ",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = BurgundyRoseAccent
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = BengaliNumbers.formatGregorianDateBengali(uiState.selectedScheduleDate),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = PureWhite,
                         modifier = Modifier.testTag("schedule_gregorian_date")
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "${uiState.selectedScheduleBengaliDate.formatted()}  •  ${uiState.selectedScheduleHijriDate.formatted()}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = DarkSecondaryText,
                         modifier = Modifier.testTag("schedule_alt_dates")
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                     Spacer(modifier = Modifier.height(8.dp))
 
                     val orderedRows = listOf(
@@ -194,14 +200,14 @@ fun PrayerScheduleScreen(
                         ScheduleTimeRow(label = label, timeText = timeText)
                         if (index < orderedRows.lastIndex) {
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                color = Color.White.copy(alpha = 0.08f)
                             )
                         }
                     }
                 }
             }
 
-            // Prohibited Prayer Periods clearly separated
+            // Prohibited Prayer Periods in Clean Secondary Cream Card
             item {
                 LiquidGlassCard(
                     cornerRadius = 22.dp,
@@ -211,7 +217,7 @@ fun PrayerScheduleScreen(
                         Icon(
                             imageVector = Icons.Outlined.WarningAmber,
                             contentDescription = null,
-                            tint = ProhibitedAmber,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -241,19 +247,19 @@ fun PrayerScheduleScreen(
                                     BengaliNumbers.formatTimeCompact(period.end, use24Hour)
                                 }",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = ProhibitedAmber
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                         if (idx < schedule.prohibitedPeriods.lastIndex) {
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                             )
                         }
                     }
                 }
             }
 
-            // Location Notice (Exact English string for Dhaka, dynamic district name otherwise)
+            // Location Notice (Exact English string preserved)
             item {
                 val districtNotice = if (schedule.district.id == "dhaka") {
                     "These prayer timings are applicable only for Dhaka district. To change your district, go to Settings."
@@ -262,8 +268,8 @@ fun PrayerScheduleScreen(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
                     onClick = onGoToSettings,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -299,7 +305,7 @@ fun PrayerScheduleScreen(
             }
         }
 
-        // Bottom Previous Day / Next Day navigation bar
+        // Bottom Previous Day / Next Day rounded pills
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -308,7 +314,7 @@ fun PrayerScheduleScreen(
         ) {
             OutlinedButton(
                 onClick = onPreviousDay,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 modifier = Modifier
                     .weight(1f)
                     .height(50.dp)
@@ -328,9 +334,10 @@ fun PrayerScheduleScreen(
 
             Button(
                 onClick = onNextDay,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
+                    containerColor = Burgundy,
+                    contentColor = PureWhite
                 ),
                 modifier = Modifier
                     .weight(1f)
@@ -368,13 +375,13 @@ private fun ScheduleTimeRow(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = PureWhite
         )
         Text(
             text = timeText,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = BurgundyRoseAccent
         )
     }
 }

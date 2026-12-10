@@ -1,6 +1,8 @@
 package com.example.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -28,8 +30,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.ui.components.BottomNavTab
 import com.example.ui.components.FloatingLiquidBottomBar
+import com.example.ui.components.rememberAnimationsEnabled
 import com.example.ui.screens.AboutUsScreen
+import com.example.ui.screens.AzanSettingsScreen
 import com.example.ui.screens.DuaScreen
+import com.example.ui.screens.FastingReminderScreen
 import com.example.ui.screens.FeaturesScreen
 import com.example.ui.screens.HadithDetailScreen
 import com.example.ui.screens.HomeScreen
@@ -37,8 +42,10 @@ import com.example.ui.screens.ImportantHadithScreen
 import com.example.ui.screens.NamazBasicsScreen
 import com.example.ui.screens.NamazWaqtRakatScreen
 import com.example.ui.screens.PrayerScheduleScreen
+import com.example.ui.screens.QiblaCompassScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SplashScreen
+import com.example.ui.viewmodel.FeatureExtrasViewModel
 import com.example.ui.viewmodel.HadithViewModel
 import com.example.ui.viewmodel.MainViewModel
 import kotlinx.coroutines.delay
@@ -52,6 +59,9 @@ object Routes {
     const val PRAYER_SCHEDULE = "prayer_schedule"
     const val NAMAZ_BASICS = "namaz_basics"
     const val NAMAZ_WAQT_RAKAT = "namaz_waqt_rakat"
+    const val FASTING_REMINDER = "fasting_reminder"
+    const val AZAN_SETTINGS = "azan_settings"
+    const val QIBLA_COMPASS = "qibla_compass"
     const val HADITH_DETAIL = "hadith_detail/{hadithId}"
     const val SETTINGS = "settings"
     const val ABOUT_US = "about_us"
@@ -62,14 +72,17 @@ object Routes {
 @Composable
 fun MuslimPlusRoot(
     mainViewModel: MainViewModel,
-    hadithViewModel: HadithViewModel
+    hadithViewModel: HadithViewModel,
+    featureExtrasViewModel: FeatureExtrasViewModel
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val animationsEnabled = rememberAnimationsEnabled()
 
     val prayerUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val hadiths by hadithViewModel.hadiths.collectAsStateWithLifecycle()
+    val extrasUiState by featureExtrasViewModel.uiState.collectAsStateWithLifecycle()
 
     // Lifecycle-aware 1-second ticker: runs ONLY while the app is RESUMED in foreground.
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -90,24 +103,42 @@ fun MuslimPlusRoot(
             navController = navController,
             startDestination = Routes.SPLASH,
             enterTransition = {
-                fadeIn(animationSpec = tween(240)) +
-                    slideInHorizontally(animationSpec = tween(260)) { it / 12 }
+                if (animationsEnabled) {
+                    fadeIn(animationSpec = tween(240)) +
+                        slideInHorizontally(animationSpec = tween(260)) { it / 14 }
+                } else {
+                    EnterTransition.None
+                }
             },
             exitTransition = {
-                fadeOut(animationSpec = tween(200))
+                if (animationsEnabled) {
+                    fadeOut(animationSpec = tween(200))
+                } else {
+                    ExitTransition.None
+                }
             },
             popEnterTransition = {
-                fadeIn(animationSpec = tween(240)) +
-                    slideInHorizontally(animationSpec = tween(260)) { -it / 12 }
+                if (animationsEnabled) {
+                    fadeIn(animationSpec = tween(240)) +
+                        slideInHorizontally(animationSpec = tween(260)) { -it / 14 }
+                } else {
+                    EnterTransition.None
+                }
             },
             popExitTransition = {
-                fadeOut(animationSpec = tween(200)) +
-                    slideOutHorizontally(animationSpec = tween(260)) { it / 10 }
+                if (animationsEnabled) {
+                    fadeOut(animationSpec = tween(200)) +
+                        slideOutHorizontally(animationSpec = tween(260)) { it / 12 }
+                } else {
+                    ExitTransition.None
+                }
             }
         ) {
             composable(
                 route = Routes.SPLASH,
-                exitTransition = { fadeOut(animationSpec = tween(420)) }
+                exitTransition = {
+                    if (animationsEnabled) fadeOut(animationSpec = tween(380)) else ExitTransition.None
+                }
             ) {
                 SplashScreen(
                     onFinished = {
@@ -149,7 +180,10 @@ fun MuslimPlusRoot(
             composable(Routes.FEATURES) {
                 FeaturesScreen(
                     onOpenNamazBasics = { navController.navigate(Routes.NAMAZ_BASICS) },
-                    onOpenNamazWaqtRakat = { navController.navigate(Routes.NAMAZ_WAQT_RAKAT) }
+                    onOpenNamazWaqtRakat = { navController.navigate(Routes.NAMAZ_WAQT_RAKAT) },
+                    onOpenFastingReminder = { navController.navigate(Routes.FASTING_REMINDER) },
+                    onOpenAzanSettings = { navController.navigate(Routes.AZAN_SETTINGS) },
+                    onOpenQiblaCompass = { navController.navigate(Routes.QIBLA_COMPASS) }
                 )
             }
 
@@ -161,6 +195,57 @@ fun MuslimPlusRoot(
 
             composable(Routes.NAMAZ_WAQT_RAKAT) {
                 NamazWaqtRakatScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.FASTING_REMINDER) {
+                FastingReminderScreen(
+                    uiState = extrasUiState,
+                    onToggleFastingReminders = { featureExtrasViewModel.setFastingRemindersEnabled(it) },
+                    onToggleAyyamAlBeed = { featureExtrasViewModel.setAyyamAlBeedEnabled(it) },
+                    onToggleMondayThursday = { featureExtrasViewModel.setMondayThursdayFastingEnabled(it) },
+                    onSelectTiming = { featureExtrasViewModel.setFastingReminderTiming(it) },
+                    onSetEveningTime = { h, m -> featureExtrasViewModel.setFastingEveningTime(h, m) },
+                    onSetBeforeSuhoorMinutes = { featureExtrasViewModel.setFastingBeforeSuhoorMinutes(it) },
+                    onSendTestNotification = { featureExtrasViewModel.sendTestFastingNotification() },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.AZAN_SETTINGS) {
+                AzanSettingsScreen(
+                    uiState = extrasUiState,
+                    onRequestGps = { featureExtrasViewModel.fetchGpsLocationOnce() },
+                    onGpsPermissionDenied = { featureExtrasViewModel.onLocationPermissionDenied() },
+                    onSelectDistrict = { featureExtrasViewModel.selectDistrict(it) },
+                    onSelectGlobalCity = { featureExtrasViewModel.selectGlobalCity(it) },
+                    onSaveCustomCoordinates = { lat, lng, label, zoneId ->
+                        featureExtrasViewModel.setCustomCoordinates(lat, lng, label, zoneId)
+                    },
+                    onSelectCalculationMethod = { featureExtrasViewModel.selectCalculationMethod(it) },
+                    onSelectAsrMethod = { featureExtrasViewModel.selectAsrMethod(it) },
+                    onToggleMasterAzan = { featureExtrasViewModel.setMasterAzanEnabled(it) },
+                    onTogglePrayerAzan = { prayer, enabled ->
+                        featureExtrasViewModel.setPrayerAzanEnabled(prayer, enabled)
+                    },
+                    onVolumeChange = { featureExtrasViewModel.setAzanVolume(it) },
+                    onPlayTestAzan = { featureExtrasViewModel.playTestAzan(it) },
+                    onStopTestAzan = { featureExtrasViewModel.stopTestAzan() },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.QIBLA_COMPASS) {
+                QiblaCompassScreen(
+                    uiState = extrasUiState,
+                    onRequestGps = { featureExtrasViewModel.fetchGpsLocationOnce() },
+                    onGpsPermissionDenied = { featureExtrasViewModel.onLocationPermissionDenied() },
+                    onSelectDistrict = { featureExtrasViewModel.selectDistrict(it) },
+                    onSelectGlobalCity = { featureExtrasViewModel.selectGlobalCity(it) },
+                    onSaveCustomCoordinates = { lat, lng, label, zoneId ->
+                        featureExtrasViewModel.setCustomCoordinates(lat, lng, label, zoneId)
+                    },
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -208,6 +293,8 @@ fun MuslimPlusRoot(
                     onToggleHijriDate = { mainViewModel.setShowHijriDate(it) },
                     onSetHijriAdjustment = { mainViewModel.setHijriAdjustment(it) },
                     onOpenAboutUs = { navController.navigate(Routes.ABOUT_US) },
+                    onOpenAzanSettings = { navController.navigate(Routes.AZAN_SETTINGS) },
+                    onOpenFastingReminder = { navController.navigate(Routes.FASTING_REMINDER) },
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -221,8 +308,16 @@ fun MuslimPlusRoot(
 
         AnimatedVisibility(
             visible = showBottomBar,
-            enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 2 },
-            exit = fadeOut(tween(180)) + slideOutVertically(tween(220)) { it / 2 },
+            enter = if (animationsEnabled) {
+                fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 2 }
+            } else {
+                EnterTransition.None
+            },
+            exit = if (animationsEnabled) {
+                fadeOut(tween(180)) + slideOutVertically(tween(220)) { it / 2 }
+            } else {
+                ExitTransition.None
+            },
             modifier = Modifier.align(Alignment.BottomCenter)
         ) {
             FloatingLiquidBottomBar(

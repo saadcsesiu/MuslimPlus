@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -54,7 +55,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.HadithEntity
-import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.PremiumDarkGradientCard
+import com.example.ui.theme.Burgundy
+import com.example.ui.theme.BurgundyRoseAccent
+import com.example.ui.theme.BurgundySoftTint
+import com.example.ui.theme.CreamWhite
+import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SoftCream
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,9 +77,9 @@ fun ImportantHadithScreen(
 
     val pageBackground = Brush.verticalGradient(
         colors = if (isDark) {
-            listOf(Color(0xFF061512), Color(0xFF091C17), Color(0xFF06110E))
+            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
         } else {
-            listOf(Color(0xFFEAF3EE), Color(0xFFF4F8F6), Color(0xFFF0F5F2))
+            listOf(CreamWhite, SoftCream, CreamWhite)
         }
     )
 
@@ -90,7 +98,6 @@ fun ImportantHadithScreen(
             )
 
             if (hadiths.isEmpty()) {
-                // Clean empty state with zero fake or sample entries
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -102,8 +109,8 @@ fun ImportantHadithScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Surface(
                             shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                            modifier = Modifier.size(80.dp)
+                            color = if (isDark) Burgundy.copy(alpha = 0.25f) else BurgundySoftTint,
+                            modifier = Modifier.size(84.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -132,15 +139,15 @@ fun ImportantHadithScreen(
                     }
                 }
             } else {
-                // Main list displays ONLY each Hadith's heading
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 120.dp),
+                    contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 122.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(hadiths, key = { it.id }) { item ->
-                        LiquidGlassCard(
-                            cornerRadius = 20.dp,
+                        PremiumDarkGradientCard(
+                            cornerRadius = 22.dp,
+                            contentPadding = 18.dp,
                             onClick = { onOpenHadith(item.id) },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -155,14 +162,14 @@ fun ImportantHadithScreen(
                                     text = item.heading,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = PureWhite,
                                     modifier = Modifier.weight(1f)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = BurgundyRoseAccent
                                 )
                             }
                         }
@@ -171,13 +178,12 @@ fun ImportantHadithScreen(
             }
         }
 
-        // Floating + button positioned clearly above the floating bottom navigation bar
         FloatingActionButton(
             onClick = { showAddSheet = true },
             shape = CircleShape,
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = Color.White,
-            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 8.dp),
+            containerColor = Burgundy,
+            contentColor = PureWhite,
+            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 10.dp),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
@@ -224,7 +230,7 @@ fun HadithEditorBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.background
     ) {
         Column(
             modifier = Modifier
@@ -237,7 +243,7 @@ fun HadithEditorBottomSheet(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onBackground
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -249,7 +255,7 @@ fun HadithEditorBottomSheet(
                 placeholder = { Text("হাদিসের শিরোনাম লিখুন বা পেস্ট করুন") },
                 singleLine = false,
                 maxLines = 3,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("hadith_heading_input")
@@ -264,7 +270,7 @@ fun HadithEditorBottomSheet(
                 placeholder = { Text("সম্পূর্ণ হাদিস ও তথ্যসূত্র লিখুন বা পেস্ট করুন") },
                 minLines = 5,
                 maxLines = 12,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("hadith_body_input")
@@ -278,7 +284,7 @@ fun HadithEditorBottomSheet(
             ) {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
@@ -290,7 +296,11 @@ fun HadithEditorBottomSheet(
                 Button(
                     onClick = { onSave(heading, body) },
                     enabled = heading.isNotBlank() && body.isNotBlank(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Burgundy,
+                        contentColor = PureWhite
+                    ),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)

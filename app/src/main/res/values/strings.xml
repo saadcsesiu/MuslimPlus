@@ -9,4 +9,6 @@
     <string name="cd_add_hadith">নতুন হাদিস যোগ করুন</string>
     <string name="cd_delete_hadith">হাদিস মুছুন</string>
     <string name="cd_edit_hadith">হাদিস সম্পাদনা করুন</string>
+    <string name="cd_qibla_compass">কিবলা কম্পাস ডায়াল</string>
+    <string name="cd_stop_azan">আযান বন্ধ করুন</string>
 </resources>

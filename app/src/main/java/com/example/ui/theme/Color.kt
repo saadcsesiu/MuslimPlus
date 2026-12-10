@@ -2,37 +2,28 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Primary Emerald & Pearl Palette (inspired by Islamic serenity + iOS Liquid Glass)
-val EmeraldDeep = Color(0xFF013F39)
-val EmeraldPrimary = Color(0xFF065F46)
-val EmeraldBright = Color(0xFF059669)
-val EmeraldSoft = Color(0xFFD1FAE5)
-val EmeraldMist = Color(0xFFECFDF5)
+// Muslim Plus+ Signature Brand Palette:
+// Warm Cream White + Deep Burgundy + Premium Black & Charcoal Gradients
+val CreamWhite = Color(0xFFF8F5EF)
+val SoftCream = Color(0xFFF1EDE5)
+val CreamCardBorder = Color(0xFFE3DCD0)
 
-val GoldChampagne = Color(0xFFC9A24D)
-val GoldWarm = Color(0xFFE9C46A)
-val GoldSoft = Color(0xFFFEF3C7)
+val Burgundy = Color(0xFF721C35)
+val DeepBurgundy = Color(0xFF4D1025)
+val BurgundySoftTint = Color(0xFFF3E6EA)
+val BurgundyRoseAccent = Color(0xFFE5A4B4)
 
-// Light Surface & Glass Tokens
-val LightBackground = Color(0xFFF3F6F4)
-val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceVariant = Color(0xFFE8EFEA)
-val LightGlassFill = Color(0xCCFFFFFF)
-val LightGlassBorder = Color(0x99FFFFFF)
-val LightTextPrimary = Color(0xFF0F241E)
-val LightTextSecondary = Color(0xFF4B635B)
+val CharcoalBlack = Color(0xFF151515)
+val DarkCharcoal = Color(0xFF242424)
+val DarkSurfaceCard = Color(0xFF1C1A1B)
+val DarkBackground = Color(0xFF100E0F)
 
-// Dark Surface & Glass Tokens
-val DarkBackground = Color(0xFF071310)
-val DarkSurface = Color(0xFF0E201B)
-val DarkSurfaceVariant = Color(0xFF152E27)
-val DarkGlassFill = Color(0xB3102620)
-val DarkGlassBorder = Color(0x33FFFFFF)
-val DarkTextPrimary = Color(0xFFF0F7F4)
-val DarkTextSecondary = Color(0xFFA2BFB5)
+val PureWhite = Color(0xFFFFFFFF)
+val SecondaryText = Color(0xFF77716D)
+val DarkSecondaryText = Color(0xFFBDB6B0)
 
 // Status & Prohibited Period Semantic Colors
-val ProhibitedAmber = Color(0xFFD97706)
-val ProhibitedRed = Color(0xFFDC2626)
-val ProhibitedRedSoft = Color(0xFFFEE2E2)
-val ProhibitedDarkRedSoft = Color(0xFF451A1A)
+val ProhibitedAmber = Color(0xFFC26A1B)
+val ProhibitedRed = Color(0xFFB91C1C)
+val ProhibitedRedSoft = Color(0xFFFBE9E7)
+val ProhibitedDarkRedSoft = Color(0xFF3E181E)

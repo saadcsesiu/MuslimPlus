@@ -1,7 +1,7 @@
+# IDE & Gradle
 *.iml
 .gradle
 .kotlin
-/local.properties
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
@@ -9,10 +9,43 @@
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
 .DS_Store
+
+# Build & Generated Outputs
 /build
+app/build/
 /captures
 .externalNativeBuild
 .cxx
+.build-outputs/
+dist/
+*.apk
+*.aab
+*.ap_
+
+# Environment & AI Studio Internal Files (Never Push)
 local.properties
+/local.properties
 .env
+.env.*
+!.env.example
+.aistudio/
+
+# Signing Keystores, Keys & Credentials (Never Push)
+*.jks
+*.keystore
+*.keystore.base64
 debug.keystore
+debug.keystore.base64
+my-upload-key.jks
+*upload-key*
+*.p12
+*.pfx
+*.pem
+*.key
+*.cer
+*.crt
+keystore.properties
+signing.properties
+google-services.json
+*service-account*.json
+*credentials*.json

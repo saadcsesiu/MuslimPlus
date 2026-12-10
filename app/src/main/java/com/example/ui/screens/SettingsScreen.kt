@@ -30,10 +30,12 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.NightsStay
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,6 +67,14 @@ import com.example.domain.calendar.BengaliNumbers
 import com.example.domain.prayer.AsrJuristicMethod
 import com.example.domain.prayer.PrayerCalculationMethod
 import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.PremiumDarkGradientCard
+import com.example.ui.theme.Burgundy
+import com.example.ui.theme.BurgundyRoseAccent
+import com.example.ui.theme.CreamWhite
+import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.DarkSecondaryText
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SoftCream
 import com.example.ui.viewmodel.PrayerUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,6 +89,8 @@ fun SettingsScreen(
     onToggleHijriDate: (Boolean) -> Unit,
     onSetHijriAdjustment: (Int) -> Unit,
     onOpenAboutUs: () -> Unit,
+    onOpenAzanSettings: () -> Unit = {},
+    onOpenFastingReminder: () -> Unit = {},
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -93,9 +105,9 @@ fun SettingsScreen(
 
     val pageBackground = Brush.verticalGradient(
         colors = if (isDark) {
-            listOf(Color(0xFF061512), Color(0xFF091C17), Color(0xFF06110E))
+            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
         } else {
-            listOf(Color(0xFFEAF3EE), Color(0xFFF4F8F6), Color(0xFFF0F5F2))
+            listOf(CreamWhite, SoftCream, CreamWhite)
         }
     )
 
@@ -138,7 +150,6 @@ fun SettingsScreen(
             contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Location & Prayer Calculation Settings
             item {
                 Text(
                     text = "General Settings",
@@ -149,10 +160,9 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 LiquidGlassCard(
-                    cornerRadius = 22.dp,
+                    cornerRadius = 24.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    // Select District
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -188,10 +198,9 @@ fun SettingsScreen(
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
 
-                    // Calculation Method
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -227,10 +236,9 @@ fun SettingsScreen(
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
 
-                    // Asr Juristic Method
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -266,13 +274,11 @@ fun SettingsScreen(
                 }
             }
 
-            // Display & Format Toggles
             item {
                 LiquidGlassCard(
-                    cornerRadius = 22.dp,
+                    cornerRadius = 24.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    // 24-hour vs 12-hour format
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -312,10 +318,9 @@ fun SettingsScreen(
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
 
-                    // Bengali Date Display Toggle
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -355,10 +360,9 @@ fun SettingsScreen(
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
 
-                    // Hijri Date Display Toggle
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -373,7 +377,7 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = Icons.Outlined.NightsStay,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary
+                                tint = MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.width(14.dp))
                             Column {
@@ -398,10 +402,9 @@ fun SettingsScreen(
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
 
-                    // Hijri Moon-Sighting Adjustment (-2 to +2 days)
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "হিজরী তারিখ সমন্বয় (চাঁদ দেখার সাথে মিল রাখতে)",
@@ -422,6 +425,11 @@ fun SettingsScreen(
                                 FilterChip(
                                     selected = prefs.hijriAdjustmentDays == offset,
                                     onClick = { onSetHijriAdjustment(offset) },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = Burgundy,
+                                        selectedLabelColor = PureWhite
+                                    ),
                                     label = { Text(label) }
                                 )
                             }
@@ -430,34 +438,71 @@ fun SettingsScreen(
                 }
             }
 
-            // About Us Card
             item {
                 LiquidGlassCard(
-                    cornerRadius = 22.dp,
-                    onClick = onOpenAboutUs,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("setting_about_us")
+                    cornerRadius = 24.dp,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onOpenAzanSettings)
+                            .padding(vertical = 8.dp)
+                            .testTag("setting_azan_notifications"),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Info,
+                            imageVector = Icons.Outlined.NotificationsActive,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "About Us",
+                                text = "আযান ও নামাজের নোটিফিকেশন",
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Saad Ibna Sarwar • Founder | Sonnet",
+                                text = "লোকেশন, ৫ ওয়াক্ত অন/অফ ও ভলিউম নিয়ন্ত্রণ",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onOpenFastingReminder)
+                            .padding(vertical = 8.dp)
+                            .testTag("setting_fasting_reminder"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.NightsStay,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "🌙 রোযার রিমাইন্ডার",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "আইয়ামে বীজ ও সোম-বৃহস্পতিবারের রিমাইন্ডার",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -470,10 +515,51 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            // About Us Card in Premium Black-to-Charcoal Gradient
+            item {
+                PremiumDarkGradientCard(
+                    cornerRadius = 24.dp,
+                    contentPadding = 18.dp,
+                    onClick = onOpenAboutUs,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("setting_about_us")
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = null,
+                            tint = BurgundyRoseAccent
+                        )
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "About Us",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = PureWhite
+                            )
+                            Text(
+                                text = "Saad Ibna Sarwar • Founder | Sonnet",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = DarkSecondaryText
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = BurgundyRoseAccent
+                        )
+                    }
+                }
+            }
         }
     }
 
-    // Searchable 64-District Picker Sheet
     if (showDistrictSheet) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         var query by remember { mutableStateOf("") }
@@ -492,7 +578,7 @@ fun SettingsScreen(
             onDismissRequest = { showDistrictSheet = false },
             sheetState = sheetState,
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.background
         ) {
             Column(
                 modifier = Modifier
@@ -514,7 +600,7 @@ fun SettingsScreen(
                     },
                     placeholder = { Text("Search district (e.g. Dhaka, Sylhet)") },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -559,7 +645,7 @@ fun SettingsScreen(
                                 )
                             }
                         }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
@@ -569,6 +655,7 @@ fun SettingsScreen(
     if (showCalcMethodDialog) {
         AlertDialog(
             onDismissRequest = { showCalcMethodDialog = false },
+            shape = RoundedCornerShape(26.dp),
             title = { Text("নামাজের হিসাব পদ্ধতি", fontWeight = FontWeight.Bold) },
             text = {
                 Column {
@@ -610,6 +697,7 @@ fun SettingsScreen(
     if (showAsrDialog) {
         AlertDialog(
             onDismissRequest = { showAsrDialog = false },
+            shape = RoundedCornerShape(26.dp),
             title = { Text("আসর নামাজের মাজহাব", fontWeight = FontWeight.Bold) },
             text = {
                 Column {

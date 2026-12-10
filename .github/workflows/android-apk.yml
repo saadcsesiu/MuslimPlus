@@ -1,17 +1,29 @@
-name: Build and Release Muslim+ Android APK
+name: Build & Release Muslim+ APK
 
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish GitHub Release ("Muslim Plus+ Global Release")'
+        required: true
+        type: boolean
+        default: true
+      release_tag:
+        description: 'Release tag name (e.g. v1.1.0)'
+        required: true
+        type: string
+        default: 'v1.1.0'
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  build-and-release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -23,49 +35,136 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Accept Android SDK Licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -n "$SDK_ROOT" ] && [ -d "$SDK_ROOT/cmdline-tools/latest/bin" ]; then
+            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
 
-      # The Robolectric UI suite currently hits an Android SDK provider limitation
-      # on the hosted runner. Keep its result visible, but do not block APK assembly.
+      - name: Ensure Ephemeral Debug Keystore Exists for CI Build
+        run: |
+          if [ ! -f "${{ github.workspace }}/debug.keystore" ]; then
+            keytool -genkeypair -noprompt \
+              -keystore "${{ github.workspace }}/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Read App Version
+        id: app_meta
+        run: |
+          VERSION_NAME=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "version_name=${VERSION_NAME:-1.1.0}" >> "$GITHUB_OUTPUT"
+
       - name: Run Unit & Robolectric Tests
-        id: tests
-        continue-on-error: true
         run: gradle :app:testDebugUnitTest
 
-      # AI Studio config points debugConfig at this exact file. Create the standard
-      # Android debug keystore on the ephemeral GitHub runner before assembling.
-      - name: Create Android debug keystore
-        run: keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-
-      - name: Build installable Debug APK
+      - name: Build Debug APK
         run: gradle :app:assembleDebug
 
-      - name: Rename APK for release
-        run: cp app/build/outputs/apk/debug/app-debug.apk MuslimPlus-1.0.0.apk
+      - name: Package Debug APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/MuslimPlus-v${{ steps.app_meta.outputs.version_name }}-debug.apk"
 
-      - name: Upload APK build artifact
+      - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MuslimPlus-1.0.0-APK
-          path: MuslimPlus-1.0.0.apk
-          if-no-files-found: error
-          retention-days: 30
+          name: MuslimPlus-v${{ steps.app_meta.outputs.version_name }}-Debug-APK
+          path: dist/MuslimPlus-v*-debug.apk
 
-      - name: Publish GitHub Release
+      - name: Check Release Signing Secrets
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "has_signing=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_signing=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets not set; release will use installable debug-signed APK until secrets are added."
+          fi
+
+      - name: Decode Release Keystore & Build Signed Release APK
+        if: steps.signing.outputs.has_signing == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+        run: |
+          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
+          if [ ! -s "$KEYSTORE_PATH" ]; then
+            echo "Decoded keystore file is empty. Check KEYSTORE_BASE64 secret."
+            exit 1
+          fi
+          gradle :app:assembleRelease
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/MuslimPlus-v${{ steps.app_meta.outputs.version_name }}-release.apk"
+
+      - name: Clean Up Ephemeral Keystores
+        if: always()
+        run: |
+          rm -f "${{ github.workspace }}/my-upload-key.jks" "${{ github.workspace }}/debug.keystore"
+
+      - name: Upload Signed Release APK Artifact
+        if: steps.signing.outputs.has_signing == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MuslimPlus-v${{ steps.app_meta.outputs.version_name }}-Release-APK
+          path: dist/MuslimPlus-v*-release.apk
+
+      - name: Prepare GitHub Release Metadata
+        id: release_meta
+        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.publish_release)
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.release_tag }}" ]; then
+            TAG="${{ inputs.release_tag }}"
+          else
+            TAG="v${{ steps.app_meta.outputs.version_name }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+          if [ "${{ steps.signing.outputs.has_signing }}" = "true" ]; then
+            echo "apk_path=dist/MuslimPlus-v${{ steps.app_meta.outputs.version_name }}-release.apk" >> "$GITHUB_OUTPUT"
+            echo "signing_note=Production release-signed APK (signed via GitHub Secrets)." >> "$GITHUB_OUTPUT"
+          else
+            echo "apk_path=dist/MuslimPlus-v${{ steps.app_meta.outputs.version_name }}-debug.apk" >> "$GITHUB_OUTPUT"
+            echo "signing_note=Installable APK (configure KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD in GitHub Secrets for production release signing)." >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish Muslim Plus+ Global Release
+        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.publish_release)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Muslim+ v1.0.0
-          target_commitish: ${{ github.sha }}
-          generate_release_notes: true
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: Muslim Plus+ Global Release (${{ steps.release_meta.outputs.tag }})
+          draft: false
+          prerelease: false
           make_latest: true
-          files: MuslimPlus-1.0.0.apk
+          files: ${{ steps.release_meta.outputs.apk_path }}
           body: |
-            ## Muslim+ v1.0.0
+            ## Muslim Plus+ Global Release (${{ steps.release_meta.outputs.tag }})
 
-            First public Android APK release of Muslim+ (Powered by Sonnet).
+            **Build Type:** ${{ steps.release_meta.outputs.signing_note }}
 
-            - Install the APK on Android devices (Android 8.0 / API 26 or newer).
-            - This is a debug-signed build intended for public testing.
-            - The automated Robolectric UI test suite currently has a hosted-runner limitation; review the Actions run for test details.
+            ### What's New
+            - **Complete UI/UX Redesign**: Warm Cream White (`#F8F5EF`) canvas, Deep Burgundy (`#721C35` / `#4D1025`) signature accents, and Black-to-Charcoal (`#151515` -> `#242424`) gradient feature cards.
+            - **Updated Brand Logo & Adaptive Launcher Icon**: New burgundy & cream brand mark configured cleanly across all launcher resolutions.
+            - **Refined Motion & Accessibility**: Lightweight spring interactions and screen transitions respecting system reduced-motion preferences.
+            - **100% Offline & Private**: All prayer time calculations (64 Bangladesh districts), Bengali & Hijri calendars, Dua collection, Namaz guides, and local Room Hadith vault preserved intact.
