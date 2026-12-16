@@ -1,7 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,21 +27,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.ui.components.AtmosphericScreenBackground
 import com.example.ui.components.FeaturesStarIcon
 import com.example.ui.components.HomeMosqueIcon
 import com.example.ui.components.PremiumDarkGradientCard
-import com.example.ui.theme.Burgundy
-import com.example.ui.theme.BurgundyRoseAccent
-import com.example.ui.theme.CreamWhite
-import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.DarkSecondaryText
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SoftCream
+import com.example.ui.theme.WarmBrownBadge
 
 @Composable
 fun FeaturesScreen(
@@ -54,306 +48,298 @@ fun FeaturesScreen(
     onOpenQiblaCompass: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val isDark = isSystemInDarkTheme()
-    val pageBackground = Brush.verticalGradient(
-        colors = if (isDark) {
-            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
-        } else {
-            listOf(CreamWhite, SoftCream, CreamWhite)
-        }
-    )
+    AtmosphericScreenBackground(modifier = modifier) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 122.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            item {
+                Text(
+                    text = "ফিচার",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = PureWhite,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
+                )
+            }
 
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(pageBackground)
-            .statusBarsPadding(),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 118.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            Text(
-                text = "ফিচার",
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
-            )
-        }
-
-        item {
-            PremiumDarkGradientCard(
-                cornerRadius = 26.dp,
-                contentPadding = 20.dp,
-                onClick = onOpenNamazBasics,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("feature_namaz_basics")
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+            item {
+                PremiumDarkGradientCard(
+                    cornerRadius = 26.dp,
+                    contentPadding = 20.dp,
+                    onClick = onOpenNamazBasics,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("feature_namaz_basics")
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = Burgundy,
-                        modifier = Modifier.size(56.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            FeaturesStarIcon(
-                                tint = PureWhite,
-                                filled = true,
-                                size = 28.dp
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = WarmBrownBadge,
+                            modifier = Modifier.size(56.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                FeaturesStarIcon(
+                                    tint = ChampagneGold,
+                                    filled = true,
+                                    size = 28.dp
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(16.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "নামাজের প্রাথমিক বিষয়াবলী",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = PureWhite
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "আহকাম, আরকান, ওয়াজিব, সুন্নাত, মাকরুহ ও নামাজ ভঙ্গের কারণ",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = DarkSecondaryText
                             )
                         }
-                    }
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "নামাজের প্রাথমিক বিষয়াবলী",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = PureWhite
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "আহকাম, আরকান, ওয়াজিব, সুন্নাত, মাকরুহ ও নামাজ ভঙ্গের কারণ",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DarkSecondaryText
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = ChampagneGold
                         )
                     }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = BurgundyRoseAccent
-                    )
                 }
             }
-        }
 
-        item {
-            PremiumDarkGradientCard(
-                cornerRadius = 26.dp,
-                contentPadding = 20.dp,
-                onClick = onOpenNamazWaqtRakat,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("feature_namaz_waqt_rakat")
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+            item {
+                PremiumDarkGradientCard(
+                    cornerRadius = 26.dp,
+                    contentPadding = 20.dp,
+                    onClick = onOpenNamazWaqtRakat,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("feature_namaz_waqt_rakat")
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = Burgundy,
-                        modifier = Modifier.size(56.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            HomeMosqueIcon(
-                                tint = PureWhite,
-                                filled = true,
-                                size = 28.dp
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = WarmBrownBadge,
+                            modifier = Modifier.size(56.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                HomeMosqueIcon(
+                                    tint = ChampagneGold,
+                                    filled = true,
+                                    size = 28.dp
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(16.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "নামাজের ওয়াক্ত ও রাকাত",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = PureWhite
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "সহী হাদিছ অনুসারে পাঁচ ওয়াক্ত নামাজের সময় ও রাকাত বিবরণ",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = DarkSecondaryText
                             )
                         }
-                    }
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "নামাজের ওয়াক্ত ও রাকাত",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = PureWhite
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "সহী হাদিছ অনুসারে পাঁচ ওয়াক্ত নামাজের সময় ও রাকাত বিবরণ",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DarkSecondaryText
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = ChampagneGold
                         )
                     }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = BurgundyRoseAccent
-                    )
                 }
             }
-        }
 
-        item {
-            PremiumDarkGradientCard(
-                cornerRadius = 26.dp,
-                contentPadding = 20.dp,
-                onClick = onOpenFastingReminder,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("feature_fasting_reminder")
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+            item {
+                PremiumDarkGradientCard(
+                    cornerRadius = 26.dp,
+                    contentPadding = 20.dp,
+                    onClick = onOpenFastingReminder,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("feature_fasting_reminder")
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = Burgundy,
-                        modifier = Modifier.size(56.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Outlined.NightsStay,
-                                contentDescription = null,
-                                tint = PureWhite,
-                                modifier = Modifier.size(28.dp)
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = WarmBrownBadge,
+                            modifier = Modifier.size(56.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.NightsStay,
+                                    contentDescription = null,
+                                    tint = ChampagneGold,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(16.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "🌙 রোযার রিমাইন্ডার",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = PureWhite
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "আইয়ামে বীজ (১৩, ১৪, ১৫ হিজরী) ও সোম-বৃহস্পতিবারের নফল রোযার অগ্রিম রিমাইন্ডার",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = DarkSecondaryText
                             )
                         }
-                    }
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "🌙 রোযার রিমাইন্ডার",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = PureWhite
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "আইয়ামে বীজ (১৩, ১৪, ১৫ হিজরী) ও সোম-বৃহস্পতিবারের নফল রোযার অগ্রিম রিমাইন্ডার",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DarkSecondaryText
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = ChampagneGold
                         )
                     }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = BurgundyRoseAccent
-                    )
                 }
             }
-        }
 
-        item {
-            PremiumDarkGradientCard(
-                cornerRadius = 26.dp,
-                contentPadding = 20.dp,
-                onClick = onOpenAzanSettings,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("feature_azan_notifications")
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+            item {
+                PremiumDarkGradientCard(
+                    cornerRadius = 26.dp,
+                    contentPadding = 20.dp,
+                    onClick = onOpenAzanSettings,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("feature_azan_notifications")
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = Burgundy,
-                        modifier = Modifier.size(56.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Outlined.NotificationsActive,
-                                contentDescription = null,
-                                tint = PureWhite,
-                                modifier = Modifier.size(28.dp)
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = WarmBrownBadge,
+                            modifier = Modifier.size(56.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.NotificationsActive,
+                                    contentDescription = null,
+                                    tint = ChampagneGold,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(16.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "আযান ও নামাজের নোটিফিকেশন",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = PureWhite
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "লোকেশন অনুযায়ী ৫ ওয়াক্তের আযান, আলাদা নিয়ন্ত্রণ ও ভলিউম সেটিংস",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = DarkSecondaryText
                             )
                         }
-                    }
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "আযান ও নামাজের নোটিফিকেশন",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = PureWhite
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "লোকেশন অনুযায়ী ৫ ওয়াক্তের আযান, আলাদা নিয়ন্ত্রণ ও ভলিউম সেটিংস",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DarkSecondaryText
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = ChampagneGold
                         )
                     }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = BurgundyRoseAccent
-                    )
                 }
             }
-        }
 
-        item {
-            PremiumDarkGradientCard(
-                cornerRadius = 26.dp,
-                contentPadding = 20.dp,
-                onClick = onOpenQiblaCompass,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("feature_qibla_compass")
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+            item {
+                PremiumDarkGradientCard(
+                    cornerRadius = 26.dp,
+                    contentPadding = 20.dp,
+                    onClick = onOpenQiblaCompass,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("feature_qibla_compass")
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = Burgundy,
-                        modifier = Modifier.size(56.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Outlined.Explore,
-                                contentDescription = null,
-                                tint = PureWhite,
-                                modifier = Modifier.size(28.dp)
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = WarmBrownBadge,
+                            modifier = Modifier.size(56.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Explore,
+                                    contentDescription = null,
+                                    tint = ChampagneGold,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(16.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "কিবলা কম্পাস",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = PureWhite
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "আপনার অবস্থান থেকে কাবা শরীফের সঠিক দিক ও ক্যালিব্রেশন গাইড",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = DarkSecondaryText
                             )
                         }
-                    }
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "কিবলা কম্পাস",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = PureWhite
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "আপনার অবস্থান থেকে কাবা শরীফের সঠিক দিক ও ক্যালিব্রেশন গাইড",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DarkSecondaryText
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = ChampagneGold
                         )
                     }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = BurgundyRoseAccent
-                    )
                 }
             }
         }

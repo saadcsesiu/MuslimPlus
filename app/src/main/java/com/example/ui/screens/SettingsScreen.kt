@@ -1,9 +1,11 @@
 package com.example.ui.screens
 
+import android.Manifest
+import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,11 +26,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Search
@@ -55,8 +59,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -66,15 +69,14 @@ import com.example.data.model.BangladeshDistricts
 import com.example.domain.calendar.BengaliNumbers
 import com.example.domain.prayer.AsrJuristicMethod
 import com.example.domain.prayer.PrayerCalculationMethod
+import com.example.notifications.NotificationHelper
+import com.example.ui.components.AtmosphericScreenBackground
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.PremiumDarkGradientCard
-import com.example.ui.theme.Burgundy
-import com.example.ui.theme.BurgundyRoseAccent
-import com.example.ui.theme.CreamWhite
-import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.DarkSecondaryText
+import com.example.ui.theme.ObsidianEspresso
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SoftCream
 import com.example.ui.viewmodel.PrayerUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,6 +90,8 @@ fun SettingsScreen(
     onToggleBengaliDate: (Boolean) -> Unit,
     onToggleHijriDate: (Boolean) -> Unit,
     onSetHijriAdjustment: (Int) -> Unit,
+    onToggleQuranNotifications: (Boolean) -> Unit = {},
+    onToggleHadisNotifications: (Boolean) -> Unit = {},
     onOpenAboutUs: () -> Unit,
     onOpenAzanSettings: () -> Unit = {},
     onOpenFastingReminder: () -> Unit = {},
@@ -96,464 +100,573 @@ fun SettingsScreen(
 ) {
     BackHandler(onBack = onBack)
 
-    val isDark = isSystemInDarkTheme()
+    val context = LocalContext.current
     val prefs = uiState.preferences
 
     var showDistrictSheet by remember { mutableStateOf(false) }
     var showCalcMethodDialog by remember { mutableStateOf(false) }
     var showAsrDialog by remember { mutableStateOf(false) }
 
-    val pageBackground = Brush.verticalGradient(
-        colors = if (isDark) {
-            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
-        } else {
-            listOf(CreamWhite, SoftCream, CreamWhite)
-        }
-    )
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(pageBackground)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-    ) {
-        Row(
+    AtmosphericScreenBackground(modifier = modifier) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
         ) {
-            IconButton(
-                onClick = onBack,
+            Row(
                 modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .testTag("settings_back_button")
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(id = R.string.cd_back),
-                    tint = MaterialTheme.colorScheme.onBackground
-                )
-            }
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = "সেটিংস",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
-
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            item {
-                Text(
-                    text = "General Settings",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 6.dp)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                LiquidGlassCard(
-                    cornerRadius = 24.dp,
-                    modifier = Modifier.fillMaxWidth()
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("settings_back_button")
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showDistrictSheet = true }
-                            .padding(vertical = 8.dp)
-                            .testTag("setting_select_district"),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.LocationOn,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "জেলা নির্বাচন করুন (Select District)",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "${uiState.district.nameBengali} (${uiState.district.nameEnglish}, Bangladesh)",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(id = R.string.cd_back),
+                        tint = PureWhite
                     )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showCalcMethodDialog = true }
-                            .padding(vertical = 8.dp)
-                            .testTag("setting_calculation_method"),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Calculate,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "নামাজের হিসাব পদ্ধতি",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = prefs.calculationMethod.displayNameBengali,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showAsrDialog = true }
-                            .padding(vertical = 8.dp)
-                            .testTag("setting_asr_method"),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.AccessTime,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "আসর নামাজের মাজহাব (Juristic Method)",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = prefs.asrJuristicMethod.displayNameBengali,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "সেটিংস",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = PureWhite
+                )
             }
 
-            item {
-                LiquidGlassCard(
-                    cornerRadius = 24.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                item {
+                    Text(
+                        text = "General Settings",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ChampagneGold,
+                        modifier = Modifier.padding(horizontal = 6.dp)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    LiquidGlassCard(
+                        cornerRadius = 24.dp,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showDistrictSheet = true }
+                                .padding(vertical = 8.dp)
+                                .testTag("setting_select_district"),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LocationOn,
+                                contentDescription = null,
+                                tint = ChampagneGold
+                            )
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "জেলা নির্বাচন করুন (Select District)",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = PureWhite
+                                )
+                                Text(
+                                    text = "${uiState.district.nameBengali} (${uiState.district.nameEnglish}, Bangladesh)",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = ChampagneGold
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = DarkSecondaryText
+                            )
+                        }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showCalcMethodDialog = true }
+                                .padding(vertical = 8.dp)
+                                .testTag("setting_calculation_method"),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Calculate,
+                                contentDescription = null,
+                                tint = ChampagneGold
+                            )
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "নামাজের হিসাব পদ্ধতি",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = PureWhite
+                                )
+                                Text(
+                                    text = prefs.calculationMethod.displayNameBengali,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = DarkSecondaryText
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = DarkSecondaryText
+                            )
+                        }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showAsrDialog = true }
+                                .padding(vertical = 8.dp)
+                                .testTag("setting_asr_method"),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.AccessTime,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = ChampagneGold
                             )
                             Spacer(modifier = Modifier.width(14.dp))
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "২৪-ঘণ্টা সময় ফরম্যাট",
+                                    text = "আসর নামাজের মাজহাব (Juristic Method)",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = PureWhite
                                 )
                                 Text(
-                                    text = if (prefs.use24HourFormat) "24-hour" else "12-hour",
+                                    text = prefs.asrJuristicMethod.displayNameBengali,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = DarkSecondaryText
                                 )
                             }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = DarkSecondaryText
+                            )
                         }
-                        Switch(
-                            checked = prefs.use24HourFormat,
-                            onCheckedChange = onToggle24Hour,
-                            modifier = Modifier.testTag("switch_24_hour")
-                        )
                     }
+                }
 
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                item {
+                    LiquidGlassCard(
+                        cornerRadius = 24.dp,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.AccessTime,
+                                    contentDescription = null,
+                                    tint = ChampagneGold
+                                )
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Column {
+                                    Text(
+                                        text = "২৪-ঘণ্টা সময় ফরম্যাট",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = PureWhite
+                                    )
+                                    Text(
+                                        text = if (prefs.use24HourFormat) "24-hour" else "12-hour",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = DarkSecondaryText
+                                    )
+                                }
+                            }
+                            Switch(
+                                checked = prefs.use24HourFormat,
+                                onCheckedChange = onToggle24Hour,
+                                modifier = Modifier.testTag("switch_24_hour")
+                            )
+                        }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CalendarMonth,
+                                    contentDescription = null,
+                                    tint = ChampagneGold
+                                )
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Column {
+                                    Text(
+                                        text = "বাংলা তারিখ প্রদর্শন",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = PureWhite
+                                    )
+                                    Text(
+                                        text = "হোম স্ক্রিনে বাংলা তারিখ কার্ড দেখান",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = DarkSecondaryText
+                                    )
+                                }
+                            }
+                            Switch(
+                                checked = prefs.showBengaliDate,
+                                onCheckedChange = onToggleBengaliDate,
+                                modifier = Modifier.testTag("switch_bengali_date")
+                            )
+                        }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.NightsStay,
+                                    contentDescription = null,
+                                    tint = ChampagneGold
+                                )
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Column {
+                                    Text(
+                                        text = "হিজরী তারিখ প্রদর্শন",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = PureWhite
+                                    )
+                                    Text(
+                                        text = "হোম স্ক্রিনে হিজরী তারিখ কার্ড দেখান",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = DarkSecondaryText
+                                    )
+                                }
+                            }
+                            Switch(
+                                checked = prefs.showHijriDate,
+                                onCheckedChange = onToggleHijriDate,
+                                modifier = Modifier.testTag("switch_hijri_date")
+                            )
+                        }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = "হিজরী তারিখ সমন্বয় (চাঁদ দেখার সাথে মিল রাখতে)",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = PureWhite
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf(-2, -1, 0, 1, 2).forEach { offset ->
+                                    val label = when {
+                                        offset > 0 -> "+${BengaliNumbers.toBengaliDigits(offset)}"
+                                        offset < 0 -> "-${BengaliNumbers.toBengaliDigits(-offset)}"
+                                        else -> "০"
+                                    }
+                                    FilterChip(
+                                        selected = prefs.hijriAdjustmentDays == offset,
+                                        onClick = { onSetHijriAdjustment(offset) },
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = ChampagneGold,
+                                            selectedLabelColor = ObsidianEspresso
+                                        ),
+                                        label = { Text(label) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Independent Daily Quran & Hadis Notification Toggles + Azan & Fasting links
+                item {
+                    Text(
+                        text = "নোটিফিকেশন ও রিমাইন্ডার",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ChampagneGold,
+                        modifier = Modifier.padding(horizontal = 6.dp)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    LiquidGlassCard(
+                        cornerRadius = 24.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.MenuBook,
+                                    contentDescription = null,
+                                    tint = ChampagneGold
+                                )
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Column {
+                                    Text(
+                                        text = "কুরআনের নোটিফিকেশন",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = PureWhite
+                                    )
+                                    Text(
+                                        text = "প্রতিদিন সন্ধ্যা ৭:০০ ও রাত ১০:৩০ টায় কুরআনের বাণী",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = DarkSecondaryText
+                                    )
+                                }
+                            }
+                            Switch(
+                                checked = prefs.quranNotificationsEnabled,
+                                onCheckedChange = { enable ->
+                                    if (enable &&
+                                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                        !NotificationHelper.hasNotificationPermission(context)
+                                    ) {
+                                        runCatching {
+                                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        }
+                                    }
+                                    onToggleQuranNotifications(enable)
+                                },
+                                modifier = Modifier.testTag("switch_quran_notifications")
+                            )
+                        }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.AutoStories,
+                                    contentDescription = null,
+                                    tint = ChampagneGold
+                                )
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Column {
+                                    Text(
+                                        text = "হাদিসের নোটিফিকেশন",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = PureWhite
+                                    )
+                                    Text(
+                                        text = "প্রতিদিন সকাল ১০:৩০ ও দুপুর ২:০০ টায় হাদিসের বাণী",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = DarkSecondaryText
+                                    )
+                                }
+                            }
+                            Switch(
+                                checked = prefs.hadisNotificationsEnabled,
+                                onCheckedChange = { enable ->
+                                    if (enable &&
+                                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                        !NotificationHelper.hasNotificationPermission(context)
+                                    ) {
+                                        runCatching {
+                                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        }
+                                    }
+                                    onToggleHadisNotifications(enable)
+                                },
+                                modifier = Modifier.testTag("switch_hadis_notifications")
+                            )
+                        }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(onClick = onOpenAzanSettings)
+                                .padding(vertical = 8.dp)
+                                .testTag("setting_azan_notifications"),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.CalendarMonth,
+                                imageVector = Icons.Outlined.NotificationsActive,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = ChampagneGold
                             )
                             Spacer(modifier = Modifier.width(14.dp))
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "বাংলা তারিখ প্রদর্শন",
+                                    text = "আযান ও নামাজের নোটিফিকেশন",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = PureWhite
                                 )
                                 Text(
-                                    text = "হোম স্ক্রিনে বাংলা তারিখ কার্ড দেখান",
+                                    text = "লোকেশন, ৫ ওয়াক্ত অন/অফ ও ভলিউম নিয়ন্ত্রণ",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = DarkSecondaryText
                                 )
                             }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = DarkSecondaryText
+                            )
                         }
-                        Switch(
-                            checked = prefs.showBengaliDate,
-                            onCheckedChange = onToggleBengaliDate,
-                            modifier = Modifier.testTag("switch_bengali_date")
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
                         )
-                    }
 
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
                         Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(onClick = onOpenFastingReminder)
+                                .padding(vertical = 8.dp)
+                                .testTag("setting_fasting_reminder"),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.NightsStay,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = ChampagneGold
                             )
                             Spacer(modifier = Modifier.width(14.dp))
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "হিজরী তারিখ প্রদর্শন",
+                                    text = "🌙 রোযার রিমাইন্ডার",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = PureWhite
                                 )
                                 Text(
-                                    text = "হোম স্ক্রিনে হিজরী তারিখ কার্ড দেখান",
+                                    text = "আইয়ামে বীজ ও সোম-বৃহস্পতিবারের রিমাইন্ডার",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = DarkSecondaryText
                                 )
                             }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = DarkSecondaryText
+                            )
                         }
-                        Switch(
-                            checked = prefs.showHijriDate,
-                            onCheckedChange = onToggleHijriDate,
-                            modifier = Modifier.testTag("switch_hijri_date")
-                        )
                     }
+                }
 
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = "হিজরী তারিখ সমন্বয় (চাঁদ দেখার সাথে মিল রাখতে)",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
+                item {
+                    PremiumDarkGradientCard(
+                        cornerRadius = 24.dp,
+                        contentPadding = 18.dp,
+                        onClick = onOpenAboutUs,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("setting_about_us")
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            listOf(-2, -1, 0, 1, 2).forEach { offset ->
-                                val label = when {
-                                    offset > 0 -> "+${BengaliNumbers.toBengaliDigits(offset)}"
-                                    offset < 0 -> "-${BengaliNumbers.toBengaliDigits(-offset)}"
-                                    else -> "০"
-                                }
-                                FilterChip(
-                                    selected = prefs.hijriAdjustmentDays == offset,
-                                    onClick = { onSetHijriAdjustment(offset) },
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = Burgundy,
-                                        selectedLabelColor = PureWhite
-                                    ),
-                                    label = { Text(label) }
+                            Icon(
+                                imageVector = Icons.Outlined.Info,
+                                contentDescription = null,
+                                tint = ChampagneGold
+                            )
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "About Us",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PureWhite
+                                )
+                                Text(
+                                    text = "Saad Ibna Sarwar • Founder | Sonnet",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = DarkSecondaryText
                                 )
                             }
-                        }
-                    }
-                }
-            }
-
-            item {
-                LiquidGlassCard(
-                    cornerRadius = 24.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onOpenAzanSettings)
-                            .padding(vertical = 8.dp)
-                            .testTag("setting_azan_notifications"),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.NotificationsActive,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "আযান ও নামাজের নোটিফিকেশন",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "লোকেশন, ৫ ওয়াক্ত অন/অফ ও ভলিউম নিয়ন্ত্রণ",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = ChampagneGold
                             )
                         }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onOpenFastingReminder)
-                            .padding(vertical = 8.dp)
-                            .testTag("setting_fasting_reminder"),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.NightsStay,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "🌙 রোযার রিমাইন্ডার",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "আইয়ামে বীজ ও সোম-বৃহস্পতিবারের রিমাইন্ডার",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
-            // About Us Card in Premium Black-to-Charcoal Gradient
-            item {
-                PremiumDarkGradientCard(
-                    cornerRadius = 24.dp,
-                    contentPadding = 18.dp,
-                    onClick = onOpenAboutUs,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("setting_about_us")
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = null,
-                            tint = BurgundyRoseAccent
-                        )
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "About Us",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = PureWhite
-                            )
-                            Text(
-                                text = "Saad Ibna Sarwar • Founder | Sonnet",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = DarkSecondaryText
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = BurgundyRoseAccent
-                        )
                     }
                 }
             }
@@ -628,19 +741,19 @@ fun SettingsScreen(
                                     text = district.nameBengali,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                    color = if (isSelected) ChampagneGold else PureWhite
                                 )
                                 Text(
                                     text = district.nameEnglish,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = DarkSecondaryText
                                 )
                             }
                             if (isSelected) {
                                 Icon(
                                     imageVector = Icons.Outlined.Check,
                                     contentDescription = "নির্বাচিত",
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = ChampagneGold,
                                     modifier = Modifier.size(22.dp)
                                 )
                             }

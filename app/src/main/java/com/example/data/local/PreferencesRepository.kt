@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.data.model.BangladeshDistricts
 import com.example.domain.fasting.FastingReminderTiming
@@ -17,6 +18,7 @@ import com.example.domain.prayer.AzanPrayer
 import com.example.domain.prayer.LocationMode
 import com.example.domain.prayer.PrayerCalculationMethod
 import java.time.ZoneId
+import kotlin.random.Random
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -54,7 +56,15 @@ data class UserPreferences(
     val fastingReminderTiming: FastingReminderTiming = FastingReminderTiming.EVENING_BEFORE,
     val fastingReminderEveningHour: Int = 20,
     val fastingReminderEveningMinute: Int = 0,
-    val fastingReminderBeforeSuhoorMinutes: Int = 45
+    val fastingReminderBeforeSuhoorMinutes: Int = 45,
+    // Quran & Hadis PDF read/unread state
+    val readQuranIds: Set<Int> = emptySet(),
+    val readPdfHadisIds: Set<Int> = emptySet(),
+    // Independent daily Quran & Hadis notification controls
+    val quranNotificationsEnabled: Boolean = true,
+    val hadisNotificationsEnabled: Boolean = true,
+    // Pinned Duas
+    val pinnedDuaIds: Set<Int> = emptySet()
 ) {
     fun isAzanEnabledFor(prayer: AzanPrayer): Boolean {
         if (!masterAzanEnabled) return false
@@ -112,6 +122,22 @@ class PreferencesRepository(private val context: Context) {
         // Deduplication keys
         val LAST_TRIGGERED_PRAYER_KEY = stringPreferencesKey("last_triggered_prayer_key")
         val LAST_TRIGGERED_FASTING_KEY = stringPreferencesKey("last_triggered_fasting_key")
+
+        // Quran & Hadis PDF read tracking
+        val READ_QURAN_IDS = stringSetPreferencesKey("read_quran_ids")
+        val READ_PDF_HADIS_IDS = stringSetPreferencesKey("read_pdf_hadis_ids")
+
+        // Daily Quran & Hadis notifications
+        val QURAN_NOTIFICATIONS_ENABLED = booleanPreferencesKey("quran_notifications_enabled")
+        val HADIS_NOTIFICATIONS_ENABLED = booleanPreferencesKey("hadis_notifications_enabled")
+        val HADIS_HISTORY_DATE = stringPreferencesKey("hadis_history_date")
+        val HADIS_SHOWN_IDS_TODAY = stringSetPreferencesKey("hadis_shown_ids_today")
+        val QURAN_HISTORY_DATE = stringPreferencesKey("quran_history_date")
+        val QURAN_SHOWN_IDS_TODAY = stringSetPreferencesKey("quran_shown_ids_today")
+        val LAST_DAILY_SLOT_KEYS = stringSetPreferencesKey("last_daily_slot_keys")
+
+        // Pinned Duas
+        val PINNED_DUA_IDS = stringSetPreferencesKey("pinned_dua_ids")
     }
 
     val userPreferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -134,6 +160,16 @@ class PreferencesRepository(private val context: Context) {
         val fastingTiming = prefs[Keys.FASTING_REMINDER_TIMING]?.let {
             runCatching { FastingReminderTiming.valueOf(it) }.getOrNull()
         } ?: FastingReminderTiming.EVENING_BEFORE
+
+        val readQuran = (prefs[Keys.READ_QURAN_IDS] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+        val readHadis = (prefs[Keys.READ_PDF_HADIS_IDS] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+        val pinnedDuas = (prefs[Keys.PINNED_DUA_IDS] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
 
         UserPreferences(
             selectedDistrictId = districtId,
@@ -164,7 +200,12 @@ class PreferencesRepository(private val context: Context) {
             fastingReminderTiming = fastingTiming,
             fastingReminderEveningHour = (prefs[Keys.FASTING_EVENING_HOUR] ?: 20).coerceIn(0, 23),
             fastingReminderEveningMinute = (prefs[Keys.FASTING_EVENING_MINUTE] ?: 0).coerceIn(0, 59),
-            fastingReminderBeforeSuhoorMinutes = (prefs[Keys.FASTING_BEFORE_SUHOOR_MINUTES] ?: 45).coerceIn(10, 120)
+            fastingReminderBeforeSuhoorMinutes = (prefs[Keys.FASTING_BEFORE_SUHOOR_MINUTES] ?: 45).coerceIn(10, 120),
+            readQuranIds = readQuran,
+            readPdfHadisIds = readHadis,
+            quranNotificationsEnabled = prefs[Keys.QURAN_NOTIFICATIONS_ENABLED] ?: true,
+            hadisNotificationsEnabled = prefs[Keys.HADIS_NOTIFICATIONS_ENABLED] ?: true,
+            pinnedDuaIds = pinnedDuas
         )
     }
 
@@ -269,6 +310,44 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun markQuranRead(id: Int) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.READ_QURAN_IDS] ?: emptySet()
+            prefs[Keys.READ_QURAN_IDS] = current + id.toString()
+        }
+    }
+
+    suspend fun markPdfHadisRead(id: Int) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.READ_PDF_HADIS_IDS] ?: emptySet()
+            prefs[Keys.READ_PDF_HADIS_IDS] = current + id.toString()
+        }
+    }
+
+    suspend fun updateQuranNotificationsEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.QURAN_NOTIFICATIONS_ENABLED] = enabled }
+    }
+
+    suspend fun updateHadisNotificationsEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.HADIS_NOTIFICATIONS_ENABLED] = enabled }
+    }
+
+    suspend fun togglePinnedDua(id: Int) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.PINNED_DUA_IDS] ?: emptySet()
+            val key = id.toString()
+            prefs[Keys.PINNED_DUA_IDS] = if (key in current) current - key else current + key
+        }
+    }
+
+    suspend fun setDuaPinned(id: Int, pinned: Boolean) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.PINNED_DUA_IDS] ?: emptySet()
+            val key = id.toString()
+            prefs[Keys.PINNED_DUA_IDS] = if (pinned) current + key else current - key
+        }
+    }
+
     /**
      * Atomic deduplication check so the same prayer occurrence cannot trigger twice.
      * Returns true if this key has not yet been recorded.
@@ -296,5 +375,62 @@ class PreferencesRepository(private val context: Context) {
             }
         }
         return isNew
+    }
+
+    /**
+     * Prevents duplicate triggers for the same daily Quran/Hadis notification slot on a given date.
+     * Retains recent keys for the current day cleanly.
+     */
+    suspend fun markDailySlotTriggeredIfNew(slotKey: String, todayDateString: String): Boolean {
+        var isNew = false
+        context.dataStore.edit { prefs ->
+            val existing = (prefs[Keys.LAST_DAILY_SLOT_KEYS] ?: emptySet())
+                .filter { it.startsWith(todayDateString) }
+                .toSet()
+            if (slotKey !in existing) {
+                prefs[Keys.LAST_DAILY_SLOT_KEYS] = existing + slotKey
+                isNew = true
+            }
+        }
+        return isNew
+    }
+
+    /**
+     * Selects a random ID for today's Quran or Hadis daily notification while guaranteeing
+     * no repeat within the same local calendar day, and resetting cleanly when the day rolls over.
+     */
+    suspend fun pickNextRandomIdForToday(
+        isQuran: Boolean,
+        todayDateString: String,
+        allIds: List<Int>,
+        random: Random = Random.Default
+    ): Int? {
+        if (allIds.isEmpty()) return null
+        val dateKey = if (isQuran) Keys.QURAN_HISTORY_DATE else Keys.HADIS_HISTORY_DATE
+        val shownKey = if (isQuran) Keys.QURAN_SHOWN_IDS_TODAY else Keys.HADIS_SHOWN_IDS_TODAY
+
+        var selectedId: Int? = null
+        context.dataStore.edit { prefs ->
+            val storedDate = prefs[dateKey]
+            val alreadyShownToday = if (storedDate == todayDateString) {
+                (prefs[shownKey] ?: emptySet()).mapNotNull { it.toIntOrNull() }.toSet()
+            } else {
+                emptySet()
+            }
+
+            val candidates = allIds.filterNot { it in alreadyShownToday }
+            val pool = if (candidates.isNotEmpty()) candidates else allIds
+            val chosen = pool[random.nextInt(pool.size)]
+            selectedId = chosen
+
+            val nextShown = if (storedDate == todayDateString && candidates.isNotEmpty()) {
+                alreadyShownToday + chosen
+            } else {
+                setOf(chosen)
+            }
+            prefs[dateKey] = todayDateString
+            prefs[shownKey] = nextShown.map { it.toString() }.toSet()
+        }
+        return selectedId
     }
 }

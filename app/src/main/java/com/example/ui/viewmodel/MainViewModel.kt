@@ -163,6 +163,30 @@ class MainViewModel(
         }
     }
 
+    fun setQuranNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.updateQuranNotificationsEnabled(enabled)
+        }
+    }
+
+    fun setHadisNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.updateHadisNotificationsEnabled(enabled)
+        }
+    }
+
+    fun togglePinnedDua(duaId: Int) {
+        viewModelScope.launch {
+            preferencesRepository.togglePinnedDua(duaId)
+        }
+    }
+
+    fun setDuaPinned(duaId: Int, pinned: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setDuaPinned(duaId, pinned)
+        }
+    }
+
     class Factory(
         private val preferencesRepository: PreferencesRepository
     ) : ViewModelProvider.Factory {

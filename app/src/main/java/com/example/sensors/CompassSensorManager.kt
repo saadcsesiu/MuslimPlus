@@ -6,6 +6,9 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Build
+import android.view.Surface
+import android.view.WindowManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +48,7 @@ fun rememberCompassState(
 
     val rotationSensor = remember(sensorManager) {
         sensorManager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+            ?: sensorManager?.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR)
     }
     val accelerometer = remember(sensorManager) {
         sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -75,6 +79,7 @@ fun rememberCompassState(
             onDispose { }
         } else {
             val rotationMatrix = FloatArray(9)
+            val remappedMatrix = FloatArray(9)
             val orientationAngles = FloatArray(3)
             val gravity = FloatArray(3)
             val geomagnetic = FloatArray(3)
@@ -82,7 +87,51 @@ fun rememberCompassState(
             var hasMagnetic = false
             var smoothedAzimuth: Float? = null
 
-            fun updateAzimuth(rawMagneticDeg: Float) {
+            fun currentDisplayRotation(): Int {
+                return runCatching {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        context.display?.rotation ?: Surface.ROTATION_0
+                    } else {
+                        @Suppress("DEPRECATION")
+                        (context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)
+                            ?.defaultDisplay?.rotation ?: Surface.ROTATION_0
+                    }
+                }.getOrDefault(Surface.ROTATION_0)
+            }
+
+            fun updateAzimuthFromMatrix(matrix: FloatArray) {
+                val targetMatrix = when (currentDisplayRotation()) {
+                    Surface.ROTATION_90 -> {
+                        SensorManager.remapCoordinateSystem(
+                            matrix,
+                            SensorManager.AXIS_Y,
+                            SensorManager.AXIS_MINUS_X,
+                            remappedMatrix
+                        )
+                        remappedMatrix
+                    }
+                    Surface.ROTATION_180 -> {
+                        SensorManager.remapCoordinateSystem(
+                            matrix,
+                            SensorManager.AXIS_MINUS_X,
+                            SensorManager.AXIS_MINUS_Y,
+                            remappedMatrix
+                        )
+                        remappedMatrix
+                    }
+                    Surface.ROTATION_270 -> {
+                        SensorManager.remapCoordinateSystem(
+                            matrix,
+                            SensorManager.AXIS_MINUS_Y,
+                            SensorManager.AXIS_X,
+                            remappedMatrix
+                        )
+                        remappedMatrix
+                    }
+                    else -> matrix
+                }
+                SensorManager.getOrientation(targetMatrix, orientationAngles)
+                val rawMagneticDeg = Math.toDegrees(orientationAngles[0].toDouble()).toFloat()
                 val trueNorth = QiblaCalculator.normalizeAngle(
                     (rawMagneticDeg + declinationDegrees).toDouble()
                 ).toFloat()
@@ -100,20 +149,27 @@ fun rememberCompassState(
                 azimuthDegrees = next
             }
 
+            fun updateAccuracyState(accuracy: Int) {
+                accuracyStatus = accuracy
+                needsCalibration = accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE ||
+                    accuracy == SensorManager.SENSOR_STATUS_ACCURACY_LOW
+            }
+
             val listener = object : SensorEventListener {
                 override fun onSensorChanged(event: SensorEvent) {
                     when (event.sensor.type) {
-                        Sensor.TYPE_ROTATION_VECTOR -> {
+                        Sensor.TYPE_ROTATION_VECTOR,
+                        Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR -> {
+                            updateAccuracyState(event.accuracy)
                             SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
-                            SensorManager.getOrientation(rotationMatrix, orientationAngles)
-                            val deg = Math.toDegrees(orientationAngles[0].toDouble()).toFloat()
-                            updateAzimuth(deg)
+                            updateAzimuthFromMatrix(rotationMatrix)
                         }
                         Sensor.TYPE_ACCELEROMETER -> {
                             System.arraycopy(event.values, 0, gravity, 0, 3)
                             hasGravity = true
                         }
                         Sensor.TYPE_MAGNETIC_FIELD -> {
+                            updateAccuracyState(event.accuracy)
                             System.arraycopy(event.values, 0, geomagnetic, 0, 3)
                             hasMagnetic = true
                         }
@@ -121,20 +177,17 @@ fun rememberCompassState(
 
                     if (rotationSensor == null && hasGravity && hasMagnetic) {
                         if (SensorManager.getRotationMatrix(rotationMatrix, null, gravity, geomagnetic)) {
-                            SensorManager.getOrientation(rotationMatrix, orientationAngles)
-                            val deg = Math.toDegrees(orientationAngles[0].toDouble()).toFloat()
-                            updateAzimuth(deg)
+                            updateAzimuthFromMatrix(rotationMatrix)
                         }
                     }
                 }
 
                 override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
                     if (sensor?.type == Sensor.TYPE_MAGNETIC_FIELD ||
-                        sensor?.type == Sensor.TYPE_ROTATION_VECTOR
+                        sensor?.type == Sensor.TYPE_ROTATION_VECTOR ||
+                        sensor?.type == Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR
                     ) {
-                        accuracyStatus = accuracy
-                        needsCalibration = accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE ||
-                            accuracy == SensorManager.SENSOR_STATUS_ACCURACY_LOW
+                        updateAccuracyState(accuracy)
                     }
                 }
             }

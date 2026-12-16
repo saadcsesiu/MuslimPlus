@@ -4,11 +4,17 @@ data class DuaItem(
     val id: Int,
     val heading: String,
     val pronunciation: String,
-    val meaning: String
-)
+    val meaning: String,
+    val body: String = ""
+) {
+    val previewText: String
+        get() = pronunciation.ifBlank {
+            body.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty()
+        }
+}
 
 object DuaData {
-    val duas: List<DuaItem> = listOf(
+    val existingDuas: List<DuaItem> = listOf(
         DuaItem(
             id = 1,
             heading = "1. সুরা তাওবা (সকাল-সন্ধ্যায় ৭ বার)",
@@ -40,4 +46,6 @@ object DuaData {
             meaning = "হে আল্লাহ, আমি আপনার কাছে উপকারী জ্ঞান এবং হালাল রিযিক ও কবুলযোগ্য আমল চাই।"
         )
     )
+
+    val duas: List<DuaItem> = existingDuas + DuaPdfData.duas
 }

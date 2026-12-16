@@ -1,8 +1,6 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -46,12 +43,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.local.HadithEntity
+import com.example.ui.components.AtmosphericScreenBackground
 import com.example.ui.components.PremiumDarkGradientCard
+import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.CreamWhite
-import com.example.ui.theme.DarkBackground
 import com.example.ui.theme.ProhibitedRed
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SoftCream
 
 @Composable
 fun HadithDetailScreen(
@@ -63,113 +60,105 @@ fun HadithDetailScreen(
 ) {
     BackHandler(onBack = onBack)
 
-    val isDark = isSystemInDarkTheme()
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showEditSheet by remember { mutableStateOf(false) }
 
-    val pageBackground = Brush.verticalGradient(
-        colors = if (isDark) {
-            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
-        } else {
-            listOf(CreamWhite, SoftCream, CreamWhite)
-        }
-    )
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(pageBackground)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-    ) {
-        Row(
+    AtmosphericScreenBackground(modifier = modifier) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("hadith_detail_back")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(id = R.string.cd_back),
-                        tint = MaterialTheme.colorScheme.onBackground
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("hadith_detail_back")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = stringResource(id = R.string.cd_back),
+                            tint = PureWhite
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "হাদিস বিস্তারিত",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = PureWhite
                     )
                 }
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "হাদিস বিস্তারিত",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+
+                if (hadith != null) {
+                    Row {
+                        IconButton(
+                            onClick = { showEditSheet = true },
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("hadith_edit_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Edit,
+                                contentDescription = stringResource(id = R.string.cd_edit_hadith),
+                                tint = ChampagneGold
+                            )
+                        }
+
+                        IconButton(
+                            onClick = { showDeleteConfirm = true },
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("hadith_delete_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.DeleteOutline,
+                                contentDescription = stringResource(id = R.string.cd_delete_hadith),
+                                tint = ProhibitedRed
+                            )
+                        }
+                    }
+                }
             }
 
             if (hadith != null) {
-                Row {
-                    IconButton(
-                        onClick = { showEditSheet = true },
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("hadith_edit_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Edit,
-                            contentDescription = stringResource(id = R.string.cd_edit_hadith),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    IconButton(
-                        onClick = { showDeleteConfirm = true },
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("hadith_delete_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.DeleteOutline,
-                            contentDescription = stringResource(id = R.string.cd_delete_hadith),
-                            tint = ProhibitedRed
-                        )
-                    }
-                }
-            }
-        }
-
-        if (hadith != null) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp)
-            ) {
-                item {
-                    PremiumDarkGradientCard(
-                        cornerRadius = 26.dp,
-                        contentPadding = 20.dp,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = hadith.heading,
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            lineHeight = 32.sp,
-                            color = PureWhite
-                        )
-                        Spacer(modifier = Modifier.height(14.dp))
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = hadith.body,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontSize = 17.sp,
-                            lineHeight = 30.sp,
-                            color = CreamWhite.copy(alpha = 0.94f)
-                        )
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp)
+                ) {
+                    item {
+                        PremiumDarkGradientCard(
+                            cornerRadius = 26.dp,
+                            contentPadding = 20.dp,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = hadith.heading,
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                lineHeight = 32.sp,
+                                color = PureWhite
+                            )
+                            Spacer(modifier = Modifier.height(14.dp))
+                            HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(
+                                text = hadith.body,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontSize = 17.sp,
+                                lineHeight = 30.sp,
+                                color = CreamWhite.copy(alpha = 0.94f)
+                            )
+                        }
                     }
                 }
             }

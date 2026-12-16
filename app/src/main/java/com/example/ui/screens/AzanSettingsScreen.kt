@@ -8,9 +8,8 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,16 +74,15 @@ import com.example.domain.prayer.AzanPrayer
 import com.example.domain.prayer.GlobalCityPreset
 import com.example.domain.prayer.PrayerCalculationMethod
 import com.example.notifications.NotificationHelper
+import com.example.ui.components.AtmosphericScreenBackground
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.LocationPickerSheet
 import com.example.ui.components.PremiumDarkGradientCard
-import com.example.ui.theme.Burgundy
-import com.example.ui.theme.BurgundyRoseAccent
-import com.example.ui.theme.CreamWhite
-import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.DarkSecondaryText
+import com.example.ui.theme.ObsidianEspresso
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SoftCream
+import com.example.ui.theme.WarmBrownBadge
 import com.example.ui.viewmodel.FeatureExtrasUiState
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -110,7 +108,6 @@ fun AzanSettingsScreen(
     BackHandler(onBack = onBack)
 
     val context = LocalContext.current
-    val isDark = isSystemInDarkTheme()
     val prefs = uiState.preferences
     val loc = uiState.effectiveLocation
 
@@ -135,53 +132,45 @@ fun AzanSettingsScreen(
     val canExactAlarm = NotificationHelper.canScheduleExactAlarms(context)
     val ignoringBattery = NotificationHelper.isIgnoringBatteryOptimizations(context)
 
-    val pageBackground = Brush.verticalGradient(
-        colors = if (isDark) {
-            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
-        } else {
-            listOf(CreamWhite, SoftCream, CreamWhite)
-        }
-    )
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(pageBackground)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-    ) {
-        Row(
+    AtmosphericScreenBackground(modifier = modifier) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
         ) {
-            IconButton(
-                onClick = onBack,
+            Row(
                 modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .testTag("azan_back_button")
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(id = R.string.cd_back),
-                    tint = MaterialTheme.colorScheme.onBackground
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("azan_back_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(id = R.string.cd_back),
+                        tint = PureWhite
+                    )
+                }
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "আযান ও নামাজের নোটিফিকেশন",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = PureWhite
                 )
             }
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = "আযান ও নামাজের নোটিফিকেশন",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
             // Location & Calculation Method Card
             item {
                 PremiumDarkGradientCard(
@@ -193,14 +182,14 @@ fun AzanSettingsScreen(
                         Icon(
                             imageVector = Icons.Outlined.LocationOn,
                             contentDescription = null,
-                            tint = BurgundyRoseAccent,
+                            tint = ChampagneGold,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "অবস্থান ভিত্তিক নামাজের সময়",
                             style = MaterialTheme.typography.labelLarge,
-                            color = BurgundyRoseAccent
+                            color = ChampagneGold
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
@@ -227,7 +216,7 @@ fun AzanSettingsScreen(
                         Text(
                             text = uiState.gpsStatusMessage,
                             style = MaterialTheme.typography.bodySmall,
-                            color = BurgundyRoseAccent
+                            color = ChampagneGold
                         )
                     }
 
@@ -245,14 +234,17 @@ fun AzanSettingsScreen(
                                 }
                             },
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Burgundy),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = ChampagneGold,
+                                contentColor = ObsidianEspresso
+                            ),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("azan_gps_button")
                         ) {
                             Icon(Icons.Outlined.MyLocation, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("জিপিএস")
+                            Text("জিপিএস", fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
                             onClick = { showLocationSheet = true },
@@ -270,7 +262,7 @@ fun AzanSettingsScreen(
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Outlined.Calculate, contentDescription = null, tint = BurgundyRoseAccent, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Outlined.Calculate, contentDescription = null, tint = ChampagneGold, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("হিসাব পদ্ধতি ও মাজহাব পরিবর্তন", color = PureWhite)
                     }
@@ -349,7 +341,7 @@ fun AzanSettingsScreen(
                                     Icon(
                                         imageVector = Icons.Outlined.BatteryAlert,
                                         contentDescription = null,
-                                        tint = Burgundy,
+                                        tint = ChampagneGold,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
@@ -393,7 +385,7 @@ fun AzanSettingsScreen(
                             Icon(
                                 imageVector = Icons.Outlined.NotificationsActive,
                                 contentDescription = null,
-                                tint = Burgundy
+                                tint = ChampagneGold
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
@@ -439,7 +431,7 @@ fun AzanSettingsScreen(
                             Icon(
                                 imageVector = Icons.Outlined.VolumeUp,
                                 contentDescription = null,
-                                tint = Burgundy
+                                tint = ChampagneGold
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
@@ -452,7 +444,7 @@ fun AzanSettingsScreen(
                             text = "${(prefs.azanVolume * 100).roundToInt()}%",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = Burgundy
+                            color = ChampagneGold
                         )
                     }
                     Slider(
@@ -460,8 +452,8 @@ fun AzanSettingsScreen(
                         onValueChange = onVolumeChange,
                         valueRange = 0f..1f,
                         colors = SliderDefaults.colors(
-                            thumbColor = Burgundy,
-                            activeTrackColor = Burgundy
+                            thumbColor = ChampagneGold,
+                            activeTrackColor = ChampagneGold
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -495,13 +487,13 @@ fun AzanSettingsScreen(
                             Icon(
                                 imageVector = if (isPlayingFajr) Icons.Outlined.Stop else Icons.Outlined.PlayArrow,
                                 contentDescription = null,
-                                tint = Burgundy,
+                                tint = ChampagneGold,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = if (isPlayingFajr) "বন্ধ (ফজর)" else "টেস্ট ফজর",
-                                color = Burgundy
+                                color = ChampagneGold
                             )
                         }
 
@@ -517,13 +509,13 @@ fun AzanSettingsScreen(
                             Icon(
                                 imageVector = if (isPlayingRegular) Icons.Outlined.Stop else Icons.Outlined.PlayArrow,
                                 contentDescription = null,
-                                tint = Burgundy,
+                                tint = ChampagneGold,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = if (isPlayingRegular) "বন্ধ (আযান)" else "টেস্ট আযান",
-                                color = Burgundy
+                                color = ChampagneGold
                             )
                         }
                     }
@@ -568,13 +560,13 @@ fun AzanSettingsScreen(
                                         text = formattedTime,
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = Burgundy
+                                        color = ChampagneGold
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
-                                    color = Burgundy.copy(alpha = 0.10f)
+                                    color = ChampagneGold.copy(alpha = 0.10f)
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -583,14 +575,14 @@ fun AzanSettingsScreen(
                                         Icon(
                                             imageVector = Icons.Outlined.MusicNote,
                                             contentDescription = null,
-                                            tint = Burgundy,
+                                            tint = ChampagneGold,
                                             modifier = Modifier.size(13.dp)
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
                                             text = audioFileName,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Burgundy
+                                            color = ChampagneGold
                                         )
                                     }
                                 }
@@ -609,6 +601,7 @@ fun AzanSettingsScreen(
                     }
                 }
             }
+        }
         }
     }
 
@@ -639,7 +632,7 @@ fun AzanSettingsScreen(
                     Text(
                         text = "নামাজের হিসাব পদ্ধতি",
                         style = MaterialTheme.typography.labelLarge,
-                        color = Burgundy
+                        color = ChampagneGold
                     )
                     PrayerCalculationMethod.entries.forEach { method ->
                         Row(
@@ -663,7 +656,7 @@ fun AzanSettingsScreen(
                     Text(
                         text = "আসর নামাজের মাজহাব",
                         style = MaterialTheme.typography.labelLarge,
-                        color = Burgundy
+                        color = ChampagneGold
                     )
                     AsrJuristicMethod.entries.forEach { asr ->
                         Row(

@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -55,14 +53,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.HadithEntity
+import com.example.ui.components.AtmosphericScreenBackground
 import com.example.ui.components.PremiumDarkGradientCard
-import com.example.ui.theme.Burgundy
-import com.example.ui.theme.BurgundyRoseAccent
-import com.example.ui.theme.BurgundySoftTint
-import com.example.ui.theme.CreamWhite
-import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.ChampagneGold
+import com.example.ui.theme.DarkSecondaryText
+import com.example.ui.theme.ObsidianEspresso
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SoftCream
+import com.example.ui.theme.WarmBrownBadge
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,130 +69,123 @@ fun ImportantHadithScreen(
     onOpenHadith: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDark = isSystemInDarkTheme()
     var showAddSheet by remember { mutableStateOf(false) }
 
-    val pageBackground = Brush.verticalGradient(
-        colors = if (isDark) {
-            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
-        } else {
-            listOf(CreamWhite, SoftCream, CreamWhite)
-        }
-    )
+    AtmosphericScreenBackground(modifier = modifier) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Text(
+                    text = "গুরুত্বপূর্ণ হাদিস",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = PureWhite,
+                    modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 10.dp)
+                )
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(pageBackground)
-            .statusBarsPadding()
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Text(
-                text = "গুরুত্বপূর্ণ হাদিস",
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 10.dp)
-            )
-
-            if (hadiths.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 32.dp)
-                        .padding(bottom = 110.dp)
-                        .testTag("hadith_empty_state"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Surface(
-                            shape = CircleShape,
-                            color = if (isDark) Burgundy.copy(alpha = 0.25f) else BurgundySoftTint,
-                            modifier = Modifier.size(84.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Outlined.BookmarkBorder,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(38.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(18.dp))
-                        Text(
-                            text = "এখনো কোনো হাদিস সংরক্ষণ করা হয়নি",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "আপনার পছন্দের গুরুত্বপূর্ণ হাদিসগুলো সংরক্ষণ করতে নিচের + বাটনে ট্যাপ করুন।",
-                            style = MaterialTheme.typography.bodyMedium,
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 122.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(hadiths, key = { it.id }) { item ->
-                        PremiumDarkGradientCard(
-                            cornerRadius = 22.dp,
-                            contentPadding = 18.dp,
-                            onClick = { onOpenHadith(item.id) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("hadith_heading_card_${item.id}")
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                if (hadiths.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 32.dp)
+                            .padding(bottom = 110.dp)
+                            .testTag("hadith_empty_state"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Surface(
+                                shape = CircleShape,
+                                color = WarmBrownBadge,
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
+                                modifier = Modifier.size(84.dp)
                             ) {
-                                Text(
-                                    text = item.heading,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = PureWhite,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                    contentDescription = null,
-                                    tint = BurgundyRoseAccent
-                                )
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.BookmarkBorder,
+                                        contentDescription = null,
+                                        tint = ChampagneGold,
+                                        modifier = Modifier.size(38.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(18.dp))
+                            Text(
+                                text = "এখনো কোনো হাদিস সংরক্ষণ করা হয়নি",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                color = PureWhite
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "আপনার পছন্দের গুরুত্বপূর্ণ হাদিসগুলো সংরক্ষণ করতে নিচের + বাটনে ট্যাপ করুন।",
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center,
+                                color = DarkSecondaryText
+                            )
+                        }
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 122.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(hadiths, key = { it.id }) { item ->
+                            PremiumDarkGradientCard(
+                                cornerRadius = 22.dp,
+                                contentPadding = 18.dp,
+                                onClick = { onOpenHadith(item.id) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("hadith_heading_card_${item.id}")
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = item.heading,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = PureWhite,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                        contentDescription = null,
+                                        tint = ChampagneGold
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        FloatingActionButton(
-            onClick = { showAddSheet = true },
-            shape = CircleShape,
-            containerColor = Burgundy,
-            contentColor = PureWhite,
-            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 10.dp),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(end = 22.dp, bottom = 104.dp)
-                .size(58.dp)
-                .testTag("add_hadith_fab")
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Add,
-                contentDescription = stringResource(id = R.string.cd_add_hadith),
-                modifier = Modifier.size(28.dp)
-            )
+            FloatingActionButton(
+                onClick = { showAddSheet = true },
+                shape = CircleShape,
+                containerColor = ChampagneGold,
+                contentColor = ObsidianEspresso,
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 10.dp),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .navigationBarsPadding()
+                    .padding(end = 22.dp, bottom = 104.dp)
+                    .size(58.dp)
+                    .testTag("add_hadith_fab")
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = stringResource(id = R.string.cd_add_hadith),
+                    modifier = Modifier.size(28.dp)
+                )
+            }
         }
     }
 
@@ -243,7 +233,7 @@ fun HadithEditorBottomSheet(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = PureWhite
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -298,15 +288,15 @@ fun HadithEditorBottomSheet(
                     enabled = heading.isNotBlank() && body.isNotBlank(),
                     shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Burgundy,
-                        contentColor = PureWhite
+                        containerColor = ChampagneGold,
+                        contentColor = ObsidianEspresso
                     ),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
                         .testTag("hadith_save_button")
                 ) {
-                    Text("Save", fontWeight = FontWeight.SemiBold)
+                    Text("Save", fontWeight = FontWeight.Bold)
                 }
             }
         }

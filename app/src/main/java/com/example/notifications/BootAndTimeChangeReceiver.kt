@@ -18,6 +18,7 @@ class BootAndTimeChangeReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 PrayerAlarmScheduler.rescheduleAllFromStorage(appContext)
+                DailyContentAlarmScheduler.rescheduleAllFromStorage(appContext)
             } finally {
                 pendingResult?.finish()
             }

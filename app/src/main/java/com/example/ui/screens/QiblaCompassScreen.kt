@@ -5,8 +5,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,16 +68,15 @@ import com.example.domain.prayer.GlobalCityPreset
 import com.example.domain.qibla.QiblaCalculator
 import com.example.notifications.NotificationHelper
 import com.example.sensors.rememberCompassState
+import com.example.ui.components.AtmosphericScreenBackground
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.LocationPickerSheet
 import com.example.ui.components.PremiumDarkGradientCard
-import com.example.ui.theme.Burgundy
-import com.example.ui.theme.BurgundyRoseAccent
+import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.CreamWhite
-import com.example.ui.theme.DarkBackground
 import com.example.ui.theme.DarkSecondaryText
+import com.example.ui.theme.ObsidianEspresso
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SoftCream
 import com.example.ui.viewmodel.FeatureExtrasUiState
 import java.util.Locale
 import kotlin.math.abs
@@ -101,7 +98,6 @@ fun QiblaCompassScreen(
     BackHandler(onBack = onBack)
 
     val context = LocalContext.current
-    val isDark = isSystemInDarkTheme()
     val loc = uiState.effectiveLocation
     val compassState = rememberCompassState(loc.latitude, loc.longitude)
 
@@ -124,69 +120,61 @@ fun QiblaCompassScreen(
         uiState.qiblaBearingDegrees
     )
 
-    val pageBackground = Brush.verticalGradient(
-        colors = if (isDark) {
-            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
-        } else {
-            listOf(CreamWhite, SoftCream, CreamWhite)
-        }
-    )
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(pageBackground)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-    ) {
-        Row(
+    AtmosphericScreenBackground(modifier = modifier) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("qibla_back_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(id = R.string.cd_back),
-                        tint = MaterialTheme.colorScheme.onBackground
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("qibla_back_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = stringResource(id = R.string.cd_back),
+                            tint = PureWhite
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "কিবলা কম্পাস",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = PureWhite
                     )
                 }
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "কিবলা কম্পাস",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+
+                IconButton(
+                    onClick = { showCalibrationDialog = true },
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("qibla_calibration_help")
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.HelpOutline,
+                        contentDescription = "ক্যালিব্রেশন নির্দেশিকা",
+                        tint = ChampagneGold
+                    )
+                }
             }
 
-            IconButton(
-                onClick = { showCalibrationDialog = true },
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .testTag("qibla_calibration_help")
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.HelpOutline,
-                    contentDescription = "ক্যালিব্রেশন নির্দেশিকা",
-                    tint = Burgundy
-                )
-            }
-        }
-
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
             item {
                 LiquidGlassCard(
                     cornerRadius = 22.dp,
@@ -199,7 +187,7 @@ fun QiblaCompassScreen(
                         Icon(
                             imageVector = Icons.Outlined.LocationOn,
                             contentDescription = null,
-                            tint = Burgundy
+                            tint = ChampagneGold
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
@@ -222,7 +210,7 @@ fun QiblaCompassScreen(
                         Text(
                             text = uiState.gpsStatusMessage,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Burgundy
+                            color = ChampagneGold
                         )
                     }
 
@@ -240,14 +228,17 @@ fun QiblaCompassScreen(
                                 }
                             },
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Burgundy),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = ChampagneGold,
+                                contentColor = ObsidianEspresso
+                            ),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("qibla_gps_button")
                         ) {
                             Icon(Icons.Outlined.MyLocation, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("জিপিএস অবস্থান")
+                            Text("জিপিএস অবস্থান", fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
                             onClick = { showLocationSheet = true },
@@ -282,7 +273,7 @@ fun QiblaCompassScreen(
                                 Icon(
                                     imageVector = Icons.Outlined.WarningAmber,
                                     contentDescription = null,
-                                    tint = Burgundy
+                                    tint = ChampagneGold
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
@@ -322,7 +313,7 @@ fun QiblaCompassScreen(
                         if (compassState.hasCompassSensor) {
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = if (isAligned) Burgundy else PureWhite.copy(alpha = 0.12f)
+                                color = if (isAligned) ChampagneGold else PureWhite.copy(alpha = 0.14f)
                             ) {
                                 Text(
                                     text = when {
@@ -332,14 +323,14 @@ fun QiblaCompassScreen(
                                     },
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = PureWhite,
+                                    color = if (isAligned) ObsidianEspresso else PureWhite,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                                 )
                             }
                         } else {
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = Burgundy.copy(alpha = 0.30f)
+                                color = ChampagneGold.copy(alpha = 0.18f)
                             ) {
                                 Text(
                                     text = "এই ডিভাইসে কম্পাস সেন্সর নেই — প্রকৃত উত্তর (North) থেকে ${"%.1f".format(Locale.US, uiState.qiblaBearingDegrees)}° কোণে কিবলা",
@@ -400,7 +391,7 @@ fun QiblaCompassScreen(
                             Icon(
                                 imageVector = Icons.Outlined.Explore,
                                 contentDescription = null,
-                                tint = BurgundyRoseAccent,
+                                tint = ChampagneGold,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -413,6 +404,7 @@ fun QiblaCompassScreen(
                     }
                 }
             }
+        }
         }
     }
 
@@ -468,7 +460,7 @@ private fun QiblaCompassCanvas(
 
         // Outer subtle ring
         drawCircle(
-            color = if (isAligned) BurgundyRoseAccent else PureWhite.copy(alpha = 0.22f),
+            color = if (isAligned) ChampagneGold else PureWhite.copy(alpha = 0.22f),
             radius = radius - 6.dp.toPx(),
             center = center,
             style = Stroke(width = if (isAligned) 3.dp.toPx() else 1.5.dp.toPx())
@@ -497,7 +489,7 @@ private fun QiblaCompassCanvas(
 
                 drawLine(
                     color = when {
-                        deg == 0 -> BurgundyRoseAccent
+                        deg == 0 -> ChampagneGold
                         isCardinal -> CreamWhite
                         else -> PureWhite.copy(alpha = 0.28f)
                     },
@@ -521,10 +513,10 @@ private fun QiblaCompassCanvas(
             }
             drawPath(
                 path = arrowPath,
-                color = if (isAligned) Color(0xFFFFD580) else BurgundyRoseAccent
+                color = if (isAligned) Color(0xFFFFD580) else ChampagneGold
             )
             drawLine(
-                color = if (isAligned) Color(0xFFFFD580) else BurgundyRoseAccent.copy(alpha = 0.85f),
+                color = if (isAligned) Color(0xFFFFD580) else ChampagneGold.copy(alpha = 0.85f),
                 start = Offset(center.x, tipY + 18.dp.toPx()),
                 end = Offset(center.x, center.y - 34.dp.toPx()),
                 strokeWidth = 3.dp.toPx(),

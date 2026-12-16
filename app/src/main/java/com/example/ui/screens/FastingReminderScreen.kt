@@ -5,8 +5,6 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,8 +46,6 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -59,15 +55,13 @@ import com.example.R
 import com.example.domain.calendar.BengaliNumbers
 import com.example.domain.fasting.FastingReminderTiming
 import com.example.notifications.NotificationHelper
+import com.example.ui.components.AtmosphericScreenBackground
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.PremiumDarkGradientCard
-import com.example.ui.theme.Burgundy
-import com.example.ui.theme.BurgundyRoseAccent
-import com.example.ui.theme.CreamWhite
-import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.DarkSecondaryText
+import com.example.ui.theme.ObsidianEspresso
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SoftCream
 import com.example.ui.viewmodel.FeatureExtrasUiState
 
 @Composable
@@ -86,7 +80,6 @@ fun FastingReminderScreen(
     BackHandler(onBack = onBack)
 
     val context = LocalContext.current
-    val isDark = isSystemInDarkTheme()
     val prefs = uiState.preferences
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -97,53 +90,45 @@ fun FastingReminderScreen(
         }
     }
 
-    val pageBackground = Brush.verticalGradient(
-        colors = if (isDark) {
-            listOf(DarkBackground, Color(0xFF161214), DarkBackground)
-        } else {
-            listOf(CreamWhite, SoftCream, CreamWhite)
-        }
-    )
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(pageBackground)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-    ) {
-        Row(
+    AtmosphericScreenBackground(modifier = modifier) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
         ) {
-            IconButton(
-                onClick = onBack,
+            Row(
                 modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .testTag("fasting_back_button")
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(id = R.string.cd_back),
-                    tint = MaterialTheme.colorScheme.onBackground
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("fasting_back_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(id = R.string.cd_back),
+                        tint = PureWhite
+                    )
+                }
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "🌙 রোযার রিমাইন্ডার",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = PureWhite
                 )
             }
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = "🌙 রোযার রিমাইন্ডার",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 36.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
             item {
                 PremiumDarkGradientCard(
                     cornerRadius = 26.dp,
@@ -156,14 +141,14 @@ fun FastingReminderScreen(
                         Icon(
                             imageVector = Icons.Outlined.NightsStay,
                             contentDescription = null,
-                            tint = BurgundyRoseAccent,
+                            tint = ChampagneGold,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "পরবর্তী নফল রোযার রিমাইন্ডার",
                             style = MaterialTheme.typography.labelLarge,
-                            color = BurgundyRoseAccent
+                            color = ChampagneGold
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
@@ -189,7 +174,7 @@ fun FastingReminderScreen(
                         Text(
                             text = "রিমাইন্ডার সময়: $triggerDateStr, $triggerStr",
                             style = MaterialTheme.typography.labelLarge,
-                            color = BurgundyRoseAccent
+                            color = ChampagneGold
                         )
                     } else {
                         Text(
@@ -317,7 +302,7 @@ fun FastingReminderScreen(
                         Icon(
                             imageVector = Icons.Outlined.Schedule,
                             contentDescription = null,
-                            tint = Burgundy
+                            tint = ChampagneGold
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
@@ -372,7 +357,7 @@ fun FastingReminderScreen(
                             text = "নির্ধারিত সময়: $timeText",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = Burgundy
+                            color = ChampagneGold
                         )
                         Spacer(modifier = Modifier.height(8.dp))
 
@@ -387,8 +372,8 @@ fun FastingReminderScreen(
                                     onClick = { onSetEveningTime(h, 0) },
                                     shape = RoundedCornerShape(14.dp),
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = Burgundy,
-                                        selectedLabelColor = PureWhite
+                                        selectedContainerColor = ChampagneGold,
+                                        selectedLabelColor = ObsidianEspresso
                                     ),
                                     label = { Text(label) }
                                 )
@@ -430,7 +415,7 @@ fun FastingReminderScreen(
                             text = "সাহরীর শেষ সময়ের ${BengaliNumbers.toBengaliDigits(prefs.fastingReminderBeforeSuhoorMinutes)} মিনিট আগে",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = Burgundy
+                            color = ChampagneGold
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(
@@ -443,8 +428,8 @@ fun FastingReminderScreen(
                                     onClick = { onSetBeforeSuhoorMinutes(mins) },
                                     shape = RoundedCornerShape(14.dp),
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = Burgundy,
-                                        selectedLabelColor = PureWhite
+                                        selectedContainerColor = ChampagneGold,
+                                        selectedLabelColor = ObsidianEspresso
                                     ),
                                     label = { Text("${BengaliNumbers.toBengaliDigits(mins)} মি.") }
                                 )
@@ -464,14 +449,17 @@ fun FastingReminderScreen(
                             }
                         },
                         shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Burgundy),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ChampagneGold,
+                            contentColor = ObsidianEspresso
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("test_fasting_notification_button")
                     ) {
                         Icon(Icons.Outlined.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("টেস্ট রিমাইন্ডার নোটিফিকেশন পাঠান")
+                        Text("টেস্ট রিমাইন্ডার নোটিফিকেশন পাঠান", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -484,7 +472,7 @@ fun FastingReminderScreen(
                     Icon(
                         imageVector = Icons.Outlined.CalendarToday,
                         contentDescription = null,
-                        tint = Burgundy,
+                        tint = ChampagneGold,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -535,7 +523,7 @@ fun FastingReminderScreen(
                             }
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = Burgundy.copy(alpha = 0.12f)
+                                color = ChampagneGold.copy(alpha = 0.12f)
                             ) {
                                 Text(
                                     text = when {
@@ -544,7 +532,7 @@ fun FastingReminderScreen(
                                         else -> "সোম/বৃহঃ সুন্নাহ"
                                     },
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = Burgundy,
+                                    color = ChampagneGold,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                 )
@@ -553,6 +541,7 @@ fun FastingReminderScreen(
                     }
                 }
             }
+        }
         }
     }
 }

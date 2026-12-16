@@ -52,7 +52,8 @@ import com.example.domain.prayer.GlobalCityPreset
 import com.example.domain.prayer.GlobalCityPresets
 import com.example.domain.prayer.LocationMode
 import com.example.notifications.NotificationHelper
-import com.example.ui.theme.Burgundy
+import com.example.ui.theme.ChampagneGold
+import com.example.ui.theme.ObsidianEspresso
 import com.example.ui.theme.PureWhite
 import java.time.ZoneId
 import java.util.Locale
@@ -124,8 +125,8 @@ fun LocationPickerSheet(
                         onClick = { selectedTab = index },
                         shape = RoundedCornerShape(14.dp),
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Burgundy,
-                            selectedLabelColor = PureWhite
+                            selectedContainerColor = ChampagneGold,
+                            selectedLabelColor = ObsidianEspresso
                         ),
                         label = { Text(title) }
                     )
@@ -152,7 +153,10 @@ fun LocationPickerSheet(
                         },
                         enabled = !isFetchingGps,
                         shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Burgundy),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ChampagneGold,
+                            contentColor = ObsidianEspresso
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("location_sheet_gps_button")
@@ -161,14 +165,14 @@ fun LocationPickerSheet(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(18.dp),
                                 strokeWidth = 2.dp,
-                                color = PureWhite
+                                color = ObsidianEspresso
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                         } else {
                             Icon(Icons.Outlined.MyLocation, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
                         }
-                        Text("জিপিএস দিয়ে বর্তমান অবস্থান নিন")
+                        Text("জিপিএস দিয়ে বর্তমান অবস্থান নিন", fontWeight = FontWeight.Bold)
                     }
                     if (!gpsStatusMessage.isNullOrBlank()) {
                         Spacer(modifier = Modifier.height(10.dp))
@@ -234,7 +238,7 @@ fun LocationPickerSheet(
                                         text = district.nameBengali,
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) Burgundy else MaterialTheme.colorScheme.onSurface
+                                        color = if (isSelected) ChampagneGold else MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = district.nameEnglish,
@@ -246,7 +250,7 @@ fun LocationPickerSheet(
                                     Icon(
                                         imageVector = Icons.Outlined.Check,
                                         contentDescription = "নির্বাচিত",
-                                        tint = Burgundy
+                                        tint = ChampagneGold
                                     )
                                 }
                             }
@@ -290,7 +294,7 @@ fun LocationPickerSheet(
                                 Icon(
                                     imageVector = Icons.Outlined.Public,
                                     contentDescription = null,
-                                    tint = Burgundy,
+                                    tint = ChampagneGold,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
@@ -363,10 +367,13 @@ fun LocationPickerSheet(
                             }
                         },
                         shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Burgundy),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ChampagneGold,
+                            contentColor = ObsidianEspresso
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("কাস্টম অবস্থান সংরক্ষণ করুন")
+                        Text("কাস্টম অবস্থান সংরক্ষণ করুন", fontWeight = FontWeight.Bold)
                     }
                 }
             }

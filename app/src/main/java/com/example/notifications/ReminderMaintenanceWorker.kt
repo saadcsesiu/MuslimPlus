@@ -16,6 +16,7 @@ class ReminderMaintenanceWorker(
     override suspend fun doWork(): Result {
         return runCatching {
             PrayerAlarmScheduler.rescheduleAllFromStorage(applicationContext)
+            DailyContentAlarmScheduler.rescheduleAllFromStorage(applicationContext)
             Result.success()
         }.getOrElse {
             Result.retry()

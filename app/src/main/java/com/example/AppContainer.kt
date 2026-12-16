@@ -2,6 +2,7 @@ package com.example
 
 import android.content.Context
 import com.example.data.local.HadithRepository
+import com.example.data.local.IslamicContentRepository
 import com.example.data.local.MuslimPlusDatabase
 import com.example.data.local.PreferencesRepository
 
@@ -18,5 +19,9 @@ class AppContainer(context: Context) {
 
     val preferencesRepository: PreferencesRepository by lazy {
         PreferencesRepository(appContext)
+    }
+
+    val islamicContentRepository: IslamicContentRepository by lazy {
+        IslamicContentRepository(appContext)
     }
 }

@@ -16,14 +16,26 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.R
+import com.example.data.model.PdfHadisEntry
+import com.example.data.model.QuranEntry
 import com.example.domain.prayer.AzanPrayer
+import com.example.ui.DailyContentDeepLink
 
 object NotificationHelper {
 
     const val CHANNEL_AZAN = "muslim_plus_azan_channel"
     const val CHANNEL_FASTING = "muslim_plus_fasting_channel"
+    const val CHANNEL_DAILY_ISLAMIC = "muslim_plus_daily_islamic_channel"
+
     const val NOTIFICATION_ID_AZAN = 3001
     const val NOTIFICATION_ID_FASTING = 4001
+    const val NOTIFICATION_ID_DAILY_QURAN = 5101
+    const val NOTIFICATION_ID_DAILY_HADIS = 5201
+
+    const val EXTRA_DAILY_TYPE = "extra_daily_type"
+    const val EXTRA_DAILY_ID = "extra_daily_id"
+    const val DAILY_TYPE_QURAN = "quran"
+    const val DAILY_TYPE_HADIS = "hadis"
 
     fun ensureChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
@@ -34,7 +46,6 @@ object NotificationHelper {
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = "নামাজের ওয়াক্ত হলে আযান অডিও ও নোটিফিকেশন প্রদর্শন করে"
-            // Sound is played by AzanPlaybackService using user's selected volume & MP3 file
             setSound(null, null)
             enableVibration(true)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -50,8 +61,19 @@ object NotificationHelper {
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
 
+        val dailyIslamicChannel = NotificationChannel(
+            CHANNEL_DAILY_ISLAMIC,
+            "দৈনিক কুরআন ও হাদিস (Daily Quran & Hadis)",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "প্রতিদিন নির্ধারিত সময়ে পবিত্র কুরআনের আয়াত ও হাদিসের বাণী প্রদর্শন করে"
+            enableVibration(true)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+
         manager.createNotificationChannel(azanChannel)
         manager.createNotificationChannel(fastingChannel)
+        manager.createNotificationChannel(dailyIslamicChannel)
     }
 
     fun buildAzanNotification(
@@ -138,6 +160,122 @@ object NotificationHelper {
 
         runCatching {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_FASTING, notification)
+        }
+    }
+
+    fun buildDailyDeepLinkIntent(
+        context: Context,
+        isQuran: Boolean,
+        entryId: Int
+    ): Intent {
+        return Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(EXTRA_DAILY_TYPE, if (isQuran) DAILY_TYPE_QURAN else DAILY_TYPE_HADIS)
+            putExtra(EXTRA_DAILY_ID, entryId)
+        }
+    }
+
+    fun parseDailyDeepLink(intent: Intent?): DailyContentDeepLink? {
+        if (intent == null) return null
+        val type = intent.getStringExtra(EXTRA_DAILY_TYPE) ?: return null
+        val id = intent.getIntExtra(EXTRA_DAILY_ID, -1)
+        if (id <= 0) return null
+        return when (type) {
+            DAILY_TYPE_QURAN -> DailyContentDeepLink(isQuran = true, entryId = id)
+            DAILY_TYPE_HADIS -> DailyContentDeepLink(isQuran = false, entryId = id)
+            else -> null
+        }
+    }
+
+    fun showDailyQuranNotification(
+        context: Context,
+        entry: QuranEntry,
+        notificationIdOffset: Int = 0
+    ) {
+        if (!hasNotificationPermission(context)) return
+        ensureChannels(context)
+
+        val deepLinkIntent = buildDailyDeepLinkIntent(
+            context = context,
+            isQuran = true,
+            entryId = entry.id
+        )
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            51000 + entry.id,
+            deepLinkIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val title = "📖 আজকের কুরআনের বাণী (${entry.numberLabel})"
+        val notification = NotificationCompat.Builder(context, CHANNEL_DAILY_ISLAMIC)
+            .setSmallIcon(R.drawable.app_logo)
+            .setContentTitle(title)
+            .setContentText(entry.text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(entry.text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+
+        runCatching {
+            NotificationManagerCompat.from(context)
+                .notify(NOTIFICATION_ID_DAILY_QURAN + notificationIdOffset, notification)
+        }
+    }
+
+    fun showDailyHadisNotification(
+        context: Context,
+        entry: PdfHadisEntry,
+        notificationIdOffset: Int = 0
+    ) {
+        if (!hasNotificationPermission(context)) return
+        ensureChannels(context)
+
+        val deepLinkIntent = buildDailyDeepLinkIntent(
+            context = context,
+            isQuran = false,
+            entryId = entry.id
+        )
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            52000 + entry.id,
+            deepLinkIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val title = if (entry.title.isNotBlank()) {
+            "📜 আজকের হাদিস: ${entry.title}"
+        } else {
+            "📜 আজকের হাদিসের বাণী (${entry.numberLabel})"
+        }
+        val body = buildString {
+            append(entry.text)
+            if (entry.reference.isNotBlank()) {
+                append("\n\n")
+                append(entry.reference)
+            }
+        }
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_DAILY_ISLAMIC)
+            .setSmallIcon(R.drawable.app_logo)
+            .setContentTitle(title)
+            .setContentText(entry.text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+
+        runCatching {
+            NotificationManagerCompat.from(context)
+                .notify(NOTIFICATION_ID_DAILY_HADIS + notificationIdOffset, notification)
         }
     }
 

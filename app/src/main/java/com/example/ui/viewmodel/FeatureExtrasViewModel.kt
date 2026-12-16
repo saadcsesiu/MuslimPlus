@@ -20,6 +20,7 @@ import com.example.domain.prayer.LocationPrayerTimes
 import com.example.domain.prayer.PrayerCalculationMethod
 import com.example.domain.qibla.QiblaCalculator
 import com.example.notifications.AzanAudioController
+import com.example.notifications.DailyContentAlarmScheduler
 import com.example.notifications.NotificationHelper
 import com.example.notifications.PrayerAlarmScheduler
 import com.example.sensors.OneShotLocationHelper
@@ -78,6 +79,7 @@ class FeatureExtrasViewModel(
                 .distinctUntilChanged()
                 .collect { prefs ->
                     PrayerAlarmScheduler.rescheduleAll(appContext, prefs)
+                    DailyContentAlarmScheduler.rescheduleAll(appContext, prefs)
                 }
         }
     }

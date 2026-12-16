@@ -4,11 +4,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
+import com.example.data.local.IslamicContentRepository
 import com.example.data.local.PreferencesRepository
 import com.example.domain.fasting.FastingReminderEngine
 import com.example.domain.prayer.AzanPrayer
 import com.example.domain.prayer.LocationPrayerCalculator
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -50,7 +52,6 @@ class AzanAlarmReceiver : BroadcastReceiver() {
                                     volume = prefs.azanVolume
                                 )
                             }.onFailure {
-                                // Fallback: show silent high-priority notification if FGS restricted
                                 if (NotificationHelper.hasNotificationPermission(appContext)) {
                                     val notification = NotificationHelper.buildAzanNotification(
                                         context = appContext,
@@ -93,6 +94,52 @@ class AzanAlarmReceiver : BroadcastReceiver() {
                         }
                         PrayerAlarmScheduler.rescheduleAll(appContext, prefs)
                     }
+
+                    ACTION_DAILY_QURAN -> {
+                        val slot = DailyContentSlot.fromId(intent.getStringExtra(EXTRA_DAILY_SLOT_ID))
+                        val today = LocalDate.now(ZoneId.systemDefault()).toString()
+                        val slotKey = "${today}_${slot?.id ?: "quran"}"
+                        if (prefs.quranNotificationsEnabled &&
+                            repo.markDailySlotTriggeredIfNew(slotKey, today)
+                        ) {
+                            val contentRepo = IslamicContentRepository(appContext)
+                            val entries = contentRepo.getQuranEntries()
+                            val chosenId = repo.pickNextRandomIdForToday(
+                                isQuran = true,
+                                todayDateString = today,
+                                allIds = entries.map { it.id }
+                            )
+                            val chosen = entries.firstOrNull { it.id == chosenId }
+                            if (chosen != null) {
+                                val offset = if (slot == DailyContentSlot.QURAN_NIGHT) 1 else 0
+                                NotificationHelper.showDailyQuranNotification(appContext, chosen, offset)
+                            }
+                        }
+                        DailyContentAlarmScheduler.rescheduleAll(appContext, prefs)
+                    }
+
+                    ACTION_DAILY_HADIS -> {
+                        val slot = DailyContentSlot.fromId(intent.getStringExtra(EXTRA_DAILY_SLOT_ID))
+                        val today = LocalDate.now(ZoneId.systemDefault()).toString()
+                        val slotKey = "${today}_${slot?.id ?: "hadis"}"
+                        if (prefs.hadisNotificationsEnabled &&
+                            repo.markDailySlotTriggeredIfNew(slotKey, today)
+                        ) {
+                            val contentRepo = IslamicContentRepository(appContext)
+                            val entries = contentRepo.getHadisEntries()
+                            val chosenId = repo.pickNextRandomIdForToday(
+                                isQuran = false,
+                                todayDateString = today,
+                                allIds = entries.map { it.id }
+                            )
+                            val chosen = entries.firstOrNull { it.id == chosenId }
+                            if (chosen != null) {
+                                val offset = if (slot == DailyContentSlot.HADIS_AFTERNOON) 1 else 0
+                                NotificationHelper.showDailyHadisNotification(appContext, chosen, offset)
+                            }
+                        }
+                        DailyContentAlarmScheduler.rescheduleAll(appContext, prefs)
+                    }
                 }
             } finally {
                 pendingResult?.finish()
@@ -104,10 +151,13 @@ class AzanAlarmReceiver : BroadcastReceiver() {
         const val ACTION_AZAN_ALARM = "com.example.action.AZAN_ALARM"
         const val ACTION_FASTING_ALARM = "com.example.action.FASTING_ALARM"
         const val ACTION_STOP_AZAN = "com.example.action.STOP_AZAN"
+        const val ACTION_DAILY_QURAN = "com.example.action.DAILY_QURAN"
+        const val ACTION_DAILY_HADIS = "com.example.action.DAILY_HADIS"
 
         const val EXTRA_PRAYER_ID = "extra_prayer_id"
         const val EXTRA_OCCURRENCE_KEY = "extra_occurrence_key"
         const val EXTRA_FASTING_DATE = "extra_fasting_date"
         const val EXTRA_FASTING_KEY = "extra_fasting_key"
+        const val EXTRA_DAILY_SLOT_ID = "extra_daily_slot_id"
     }
 }
